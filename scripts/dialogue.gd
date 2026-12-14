@@ -1,0 +1,48 @@
+extends RefCounted
+const Book=preload("res://data/dialogues.gd")
+const State=preload("mission.gd")
+var state:State
+var speaker:=""
+var line:=""
+var node:=""
+var options:Array=[]
+var place:=""
+
+func allowed(condition:String) -> bool:
+	match condition:
+		"sem_caixa": return not state.has("caixa")
+		"beto_ok": return state.has("gorjeta") and place=="Salão"
+		"foto_ok": return state.has("reuniao") and state.role=="visita" and place=="Galeria" and speaker!="marcelo"
+		"vinho_ok": return state.has("celia") and place=="Subsolo" and speaker!="marcelo"
+	return state.has(condition)
+
+func begin(who:String,zone:String,override:String="") -> void:
+	speaker=who
+	place=zone
+	var id:=who
+	if who in ["beto","nilo"]:
+		if state.pizza() and not state.has("entrega"): id="pizza"
+		elif state.has("aberto"): id="liberado"
+	elif who=="juninho" and state.has("favor"): id="kit"
+	elif who=="celia" and state.pizza(): id="cozinha"
+	go(id if override=="" else override)
+
+func go(id:String) -> void:
+	node=id
+	options=[]
+	if id.is_empty(): return
+	var d:Array=Book.NODES[id]
+	line=d[0]
+	for o:Array in d[1]:
+		if o.size()<4 or allowed(o[3]): options.append(o)
+
+func choose(index:int) -> String:
+	if index<0 or index>=options.size(): return ""
+	var c:Array=options[index]
+	var effect:String=c[1]
+	if effect!="" and effect not in ["passar","recuar","insistir"] and not state.apply(effect):
+		if not state.has(effect):
+			go("")
+			return "invalido"
+	go(c[2])
+	return effect

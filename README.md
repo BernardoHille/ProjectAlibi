@@ -9,3 +9,9 @@ godot --headless -s tests/probe.gd
 godot -s tests/probe.gd
 ```
 Crie a pasta local builds antes de gravar capturas de diagnóstico.
+
+## Primeira fatia jogável
+WASD para andar, mouse para girar, Shift para correr, C ou Ctrl para agachar, E para interagir. Use números ou clique nas falas. Tab abre o diário e Esc pausa. O marco inicial cobre a chegada e a entrega.
+
+![Guarita](screenshots/fala.png)
+![Salão](screenshots/sala.png)
