@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[node name="Alibi" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = true
+
+[node name="Mission" type="Label" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "ÁLIBI\nOperação Casa de Vidro"
+horizontal_alignment = 1
+vertical_alignment = 1

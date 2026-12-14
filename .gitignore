@@ -1,0 +1,7 @@
+.godot/
+
+builds/
+.mcp.json
+*.log
+__pycache__/
+
