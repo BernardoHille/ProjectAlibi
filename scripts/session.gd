@@ -154,7 +154,13 @@ func outcome() -> void:
 	game.camera.fov=49.
 
 func finale(dt:float) -> void:
+	var prev:=ending
 	ending+=dt
+	if prev<2.6 and ending>=2.6: game.sound.play("car_door_close",-12.)
+	if prev<3.3 and ending>=3.3: game.sound.play("car_engine_start_up",-13.)
+	if prev<4.8 and ending>=4.8: game.sound.play("car_acceleration",-17.)
+	if ending>4.8 and game.house.art.fleet:
+		game.house.art.fleet.position.x=6.+2.6*pow(ending-4.8,2.)
 	var r:Node=game.actors.rafael
 	var t:=clampf(ending/2.4,0.,1.)
 	var seat:=Vector3(4.74,0,29.89)
@@ -162,6 +168,7 @@ func finale(dt:float) -> void:
 	r.position=origin.lerp(seat,t)
 	r.animate(dt,1.4 if t<1. else 0.)
 	if ending>2.6: r.hide()
+	if ending>3.25: game.hero.hide()
 	game.hero.animate(dt,0.)
 	game.ui.queue_redraw()
 	if ending>7.1: open("result")

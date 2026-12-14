@@ -5,3 +5,6 @@ builds/
 *.log
 __pycache__/
 
+
+/PSX Assets Packs/
+/assets/local_psx/

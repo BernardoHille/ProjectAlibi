@@ -15,14 +15,16 @@ var stuck:=0.
 var refresh:=0.
 var last_goal:=Vector3.INF
 var hit_time:=0.
+var windup:=0.
 var rest_angle:=0.
 var last_seen:=Vector3.ZERO
-var displaced:=false
+var home:=Vector3.ZERO
 var awake:=true
 
 func plan(schedule:Array) -> void:
 	route=schedule
 	rest_angle=rotation.y
+	home=position
 	security=outfit in ["guarda","chefe"]
 	add_child(agent)
 	agent.path_desired_distance=.36
@@ -91,9 +93,14 @@ func stride(goal:Vector3,speed:float,dt:float,radius:float=.42) -> bool:
 	else: stuck=0.
 	return false
 
-func tick(g:Node,dt:float) -> void:
+func adjust_distance(g:Node) -> void:
 	var lens:Vector3=g.camera.global_position
-	rig.visible=lens.distance_to(position+Vector3.UP*1.37)>.82
+	var head:=position+Vector3.UP*1.35
+	var along:=Geometry3D.get_closest_point_to_segment(head,lens,g.hero.position+Vector3.UP*1.39)
+	rig.visible=lens.distance_to(head)>.95 and (head.distance_to(along)>.42 or (talking and g.mode=="dialogue"))
+
+func tick(g:Node,dt:float) -> void:
+	adjust_distance(g)
 	if dead:
 		if down<1.: animate(dt,0.)
 		return
@@ -101,6 +108,7 @@ func tick(g:Node,dt:float) -> void:
 	var apart:=position.distance_to(hero.position)
 	if apart>38. and not security and route.is_empty() and who!="rafael": return
 	if g.mode=="play": sense(g,dt)
+	if brain!=Mood.CONFRONTO: windup=0.
 	velocity.x=0.
 	velocity.z=0.
 	if talking or brain==Mood.ABORDAGEM:
@@ -109,9 +117,14 @@ func tick(g:Node,dt:float) -> void:
 		if seen:
 			turn(hero.position-position,dt)
 			if apart<1.74 and hit_time<=0 and g.mode=="play":
-				gesture=.45
-				hit_time=1.65
-				g.damage(18)
+				if windup==0.: gesture=.45
+				windup+=dt
+				if windup>=.31:
+					hit_time=1.65
+					windup=0.
+					if sees(g): g.damage(18)
+			else: windup=0.
+		else: windup=0.
 		stride(last_seen,3.5,dt,1.3)
 	elif brain==Mood.SUSPEITA:
 		turn(last_seen-position,dt)
@@ -128,6 +141,8 @@ func tick(g:Node,dt:float) -> void:
 			rest_angle=dest[2]
 			stop=(stop+1)%route.size()
 			stuck=0.
+	elif security and position.distance_to(home)>1.:
+		stride(home,1.52,dt)
 	else:
 		rotation.y=lerp_angle(rotation.y,rest_angle,1.-exp(-dt*2.))
 	velocity.y-=18*dt

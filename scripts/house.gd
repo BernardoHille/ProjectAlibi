@@ -4,6 +4,8 @@ var box_on_counter:Node3D
 
 func kitchen() -> void:
 	block(10.76,.001,-2.52,8.47,.014,14.93,"95a698","pedra",false)
+	block(14.833,.961,-.16,.073,.85,9.94,PALE,"azulejo",false)
+	block(10.75,.64,-5.852,8.34,.79,.046,PALE,"azulejo",false)
 	block(14.41,0,-.16,1.02,.88,9.99,"56766b","madeira")
 	block(14.37,.88,-.16,1.1,.08,10.02,"323034","pedra")
 	for i in 10:
@@ -19,8 +21,11 @@ func kitchen() -> void:
 	item("bancada",Vector3(9.76,1.13,3.33),"Deixar pizza")
 	box_on_counter=preload("fabric.gd").new()
 	add_child(box_on_counter)
-	box_on_counter.box(Vector3(9.76,1.06,3.09),Vector3(.47,.07,.47),"ebc999")
-	box_on_counter.box(Vector3(9.76,1.098,3.09),Vector3(.48,.018,.48),"af2524")
+	if art.has("pizza_box_semi_close_with_pizza"):
+		art.place("pizza_box_semi_close_with_pizza",Vector3(9.76,1.024,2.94),.53,-.16,box_on_counter)
+	else:
+		box_on_counter.box(Vector3(9.76,1.06,3.09),Vector3(.47,.07,.47),"ebc999")
+		box_on_counter.box(Vector3(9.76,1.098,3.09),Vector3(.48,.018,.48),"af2524")
 	box_on_counter.finish()
 	box_on_counter.hide()
 	block(7.73,1.024,2.76,.45,.48,.43,"29262b","metal",false)
@@ -36,11 +41,12 @@ func kitchen() -> void:
 		block(14.32,.966,-2+i*.179,.23,.33,.155,["a24624","d89d48","416352"][i%3],"",false)
 	for i in 3:
 		pendant(Vector3(7.86+i,2.52,2.76),3.53)
-		lamp(Vector3(11.22,2.61,2.16-i*4.63),"ffe4ae",3.37,6.)
-	lamp(Vector3(8.65,2.21,2.77),"ffbf72",2.3,4.)
+		lamp(Vector3(11.22,2.61,2.16-i*4.63),"ffe4ae",1.14,4.62)
+	lamp(Vector3(8.65,2.21,2.77),"ffbf72",.38,2.86).light_specular=.073
 	block(11.45,0,-3.21,4.34,.93,1.32,"446955","madeira")
 	block(11.45,.93,-3.21,4.5,.068,1.48,"473e3a","pedra")
 	for i in 4:
+		if i==3 and art.has("pan"): continue
 		pot(Vector3(10.38+i*.63,1.,-3.19),.31,.226,.256,"9e9486",12,"metal")
 		pot(Vector3(10.38+i*.63,1.31,-3.19),.05,.269,.058,"aca59b",12,"metal")
 	block(11.45,2.29,-3.21,4.5,.24,1.48,"bbb2a6","metal",false)
@@ -61,6 +67,8 @@ func build() -> void:
 	reserve()
 	office()
 	garden()
+	preload("set_dressing.gd").new().dress(self)
+	art.groves()
 	finish()
 
 func shell() -> void:
@@ -111,7 +119,7 @@ func shell() -> void:
 	lamp(Vector3(-1,1.92,2.2),"ff9254",2.3,4.2)
 	for i in 8: pendant(Vector3(-1.82+cos(i*2.4)*.85,3.12+i*.432,-2+sin(i*2.4)*.91),7.15)
 	lamp(Vector3(-2,2,-2),"ffae5f",3.9,6.)
-	for p:Vector3 in [Vector3(-7.2,0,4.26),Vector3(5.64,0,4),Vector3(14.36,0,4.26),Vector3(-14.25,0,-9.25),Vector3(6.85,0,-9.35)]:
+	for p:Vector3 in [Vector3(-7.2,0,4.26),Vector3(5.64,0,4),Vector3(-14.25,0,-9.25),Vector3(6.85,0,-9.35)]:
 		planter(p)
 
 func planter(p:Vector3) -> void:
@@ -136,20 +144,20 @@ func pendant(p:Vector3,ceiling:float) -> void:
 	pot(p-Vector3.UP*.053,.052,.198,.224,PALE,10,"light")
 
 func lounge() -> void:
-	block(-10.62,.002,-.18,6.78,.015,4.65,"b95b3b","linho",false)
-	for i in 19:
-		var x:float=-13.77+i*.35
-		box(Vector3(x,.021,-.18),Vector3(.105,.004,4.62),["dfac63","803c2b","e88956","733936"][i%4],"linho")
+	block(-10.62,.002,-.18,6.78,.015,4.65,"b95b3b","tapete",false)
+	for s:int in [-1,1]:
+		box(Vector3(-10.62,.021,-.18+2.251*s),Vector3(6.68,.004,.067),"e4b16d","linho")
+		box(Vector3(-10.62+3.31*s,.021,-.18),Vector3(.067,.004,4.58),"e4b16d","linho")
 	for s:int in [-1,1]:
 		var p:=Vector3(-10.58,0,s*1.75-.21)
 		box(p+Vector3.UP*.226,Vector3(4.57,.34,.98),WOOD,"madeira",true)
-		box(p+Vector3(0,.63,s*.425),Vector3(4.58,.51,.255),"ad512c","linho",true)
+		box(p+Vector3(0,.63,s*.425),Vector3(4.58,.51,.255),"ad512c","couro",true)
 		for i in 4:
 			var u:=p+Vector3(i*.994-1.491,.447,0)
-			box(u,Vector3(.971,.195,.813),"d47640","linho")
-			box(u+Vector3(0,.24,s*.25),Vector3(.958,.426,.276),"d87540","linho")
+			box(u,Vector3(.971,.195,.813),"d47640","couro")
+			box(u+Vector3(0,.24,s*.25),Vector3(.958,.426,.276),"d87540","couro")
 		for i:int in [-1,1]:
-			box(p+Vector3(i*2.13,.534,0),Vector3(.31,.33,.978),"b05937","linho")
+			box(p+Vector3(i*2.13,.534,0),Vector3(.31,.33,.978),"b05937","couro")
 			box(p+Vector3(i*1.61,.736,-s*.017),Vector3(.51,.409,.19),"ffdb96" if i==1 else "315054","linho",false,i*s*.46)
 	pot(Vector3(-10.66,.022,-.26),.31,.44,.28,DARK,10)
 	pot(Vector3(-10.66,.332,-.26),.073,.843,.843,"fdd9af",12,"pedra")
@@ -175,7 +183,10 @@ func lounge() -> void:
 			for a:int in [-1,1]:
 				for b:int in [-1,1]:
 					block(x+a*.23,0,z+b*.218,.052,.42,.052,DARK,"",false)
-			pot(Vector3(x,.795,-7.3+s*.455),.022,.129,.163,"fff9ed",12)
+			if not art.place("clean_plate",Vector3(x,.786,-7.3+s*.455),.334,float(i)):
+				pot(Vector3(x,.795,-7.3+s*.455),.022,.129,.163,"fff9ed",12)
+			art.place("fork",Vector3(x+.22*s,.789,-7.3+s*.455),.227,PI if s<0 else 0.)
+			art.place("spoon",Vector3(x-.22*s,.789,-7.3+s*.455),.21,PI if s<0 else 0.)
 			pot(Vector3(x+.28,.79,-7.3+s*.272),.18,.041,.06,"99c7db",8,"glass")
 	for i in 14:
 		var z:float=-9.65+i*1.03
@@ -195,6 +206,34 @@ func lounge() -> void:
 	beam.spot_angle=18.
 	beam.look_at(Vector3(-8,-.61,1.63))
 	beam.name="Poente"
+	for point:Vector3 in [Vector3(-12.6,1.69,-2.28),Vector3(-13.4,1.55,1.92),Vector3(-12.35,5.63,-3.53)]:
+		var dust:=GPUParticles3D.new()
+		var grain:=ParticleProcessMaterial.new()
+		grain.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		grain.emission_box_extents=Vector3(1.22,1.24,1.79)
+		grain.gravity=Vector3(.001,-.006,.001)
+		grain.direction=Vector3(1,0,0)
+		grain.spread=180.
+		grain.initial_velocity_min=.014
+		grain.initial_velocity_max=.04
+		grain.scale_min=.26
+		grain.scale_max=1.
+		dust.amount=94
+		dust.lifetime=5.
+		dust.preprocess=3.
+		dust.process_material=grain
+		var speck:=QuadMesh.new()
+		speck.size=Vector2(.009,.009)
+		var silk:=StandardMaterial3D.new()
+		silk.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		silk.billboard_mode=BaseMaterial3D.BILLBOARD_ENABLED
+		silk.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		silk.albedo_color=Color(1.,.85,.52,.48)
+		speck.material=silk
+		dust.draw_pass_1=speck
+		add_child(dust)
+		dust.position=point
+		dust.visibility_aabb=AABB(Vector3(-2,-2,-2),Vector3(4,4,4))
 	var fog:=FogVolume.new()
 	add_child(fog)
 	fog.position=Vector3(-11,1.72,-2.5)

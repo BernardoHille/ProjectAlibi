@@ -80,24 +80,24 @@ func stairs(x:float,y:float) -> void:
 	lamp(Vector3(x,y+3.18,-.5),"ffab5c" if y==0 else "76cbe8",2.4,5.7)
 
 func basement() -> void:
-	block(-6.75,LOW-.27,-2.5,16.5,.27,15,"9c9895","cimento")
+	block(-6.75,LOW-.27,-2.5,16.5,.27,15,"655f63","cimento")
 	block(-15,LOW,-2.5,.36,3.54,15,"837871","muro")
 	block(1.5,LOW,-2.5,.28,3.54,15,"857c75","muro")
-	for z:float in [-10,5]: block(-6.75,LOW,z,16.5,3.54,.28,"817469","muro")
+	for z:float in [-10,5]: block(-6.75,LOW,z,16.5,3.54,.28,"594d4c","muro")
 	block(-7.15,LOW,-.18,.32,3.54,10.36,"827368","muro")
 	block(-7.15,LOW,-9.21,.32,3.54,1.58,"827368","muro")
 	block(-7.15,LOW+2.42,-6.91,.32,1.12,3.18,"827368","muro")
-	block(-13.65,LOW,-1.26,2.7,3.54,.32,"5c6160","muro")
-	block(-8.74,LOW,-1.26,3.16,3.54,.32,"5c6160","muro")
-	block(-11.31,LOW+2.36,-1.26,2.,1.18,.32,"5c6160","muro")
-	lamp(Vector3(-4.1,-1.18,-6.84),"6fc3e6",4.5,7.2)
-	lamp(Vector3(-11,-1.47,-5.93),"ff9755",3.48,6.5)
-	lamp(Vector3(-10,-1.23,2.11),"83d5ee",3.91,6.6)
+	block(-13.65,LOW,-1.26,2.7,3.54,.32,"484445","muro")
+	block(-8.74,LOW,-1.26,3.16,3.54,.32,"484445","muro")
+	block(-11.31,LOW+2.36,-1.26,2.,1.18,.32,"484445","muro")
+	lamp(Vector3(-4.1,-1.18,-6.84),"4ca7c9",3.1,5.45)
+	lamp(Vector3(-11,-1.47,-5.93),"ff8651",2.1,5.13)
+	lamp(Vector3(-10,-1.23,2.11),"52a3c6",2.19,5.14)
 	item("bilhete",Vector3(-2.18,LOW+1.24,-8.37),"Ler registro de turno")
 	item("cela",Vector3(-11.3,LOW+1.4,-1.65),"Examinar a dependência")
 
 func upstairs() -> void:
-	lamp(Vector3(-10,6.56,-3.81),"ffb257",3.85,7.)
+	lamp(Vector3(-10,6.56,-3.81),"ffa845",2.23,6.33)
 	lamp(Vector3(3.,6.51,-6.15),"ffb564",3.31,6.)
 	lamp(Vector3(10,6.01,1.19),"ff9f62",2.74,6.)
 	block(-11,HIGH,-3.51,3.36,.84,1.38,"845134","madeira")
@@ -168,7 +168,7 @@ func reserve() -> void:
 	pot(Vector3(-10.58,LOW,3.71),.57,.23,.241,"6d6657")
 	pot(Vector3(-10.58,LOW+.57,3.71),.29,.058,.057,"76a4bf")
 	sign_at(Vector3(-11.25,-1.036,-1.44),"D E P Ó S I T O",.0032,PI)
-	lamp(Vector3(-11.76,-1.88,-2.41),"ec6940",1.21,3.6)
+	lamp(Vector3(-11.76,-1.88,-2.41),"df6737",.78,2.4)
 	item("safra",Vector3(-11.63,-2.36,-8.34),"Consultar safras")
 
 func artwork(p:Vector3,angle:float,w:float) -> void:
@@ -230,16 +230,19 @@ func office() -> void:
 	pot(Vector3(-12.04,5.24,-3.61),.167,.236,.19,"246650",10)
 	pot(Vector3(-12.04,5.205,-3.61),.032,.191,.212,"fffbd6",10,"light")
 	lamp(Vector3(-12.04,5.08,-3.61),"ffb859",1.21,2.75)
-	block(-11,HIGH,-4.87,.64,.51,.6,DARK,"madeira")
-	block(-11,HIGH+.48,-5.18,.67,.8,.12,"824834","linho")
-	block(-10.76,HIGH+.003,-2.92,5.46,.013,4.61,"853931","linho",false)
+	if art.place("farm_armchair",Vector3(-11,HIGH,-4.99),-1.31,-.14):
+		solid(Vector3(-11,HIGH+.6,-4.99),Vector3(.84,1.2,.84))
+	else:
+		block(-11,HIGH,-4.87,.64,.51,.6,DARK,"madeira")
+		block(-11,HIGH+.48,-5.18,.67,.8,.12,"824834","linho")
+	block(-10.76,HIGH+.003,-2.92,5.46,.013,4.61,"853931","tapete",false)
 	for i in 2:
 		for s:int in [-1,1]:
 			block(-10.76,HIGH+.019,-2.92+s*(2.07+i*.086),5.16,.004,.043,"ddaa6e","",false)
 			block(-10.76+s*(2.39+i*.086),HIGH+.019,-2.92,.043,.004,4.12,"ddaa6e","",false)
 	lamp(Vector3(-12.41,6.31,2.55),"ffa456",3.51,5.61)
 	for x:float in [-13.74,-10.5,-7.51]:
-		lamp(Vector3(x,6.45,-8.36),"ffba62",1.57,3.16)
+		lamp(Vector3(x,6.45,-8.36),"ffba62",1.04,2.82)
 		box(Vector3(x,7.08,-8.36),Vector3(.265,.07,.25),PALE,"light")
 	block(12.35,HIGH,-3.49,5.27,3.35,.21,"bcaa95","cimento")
 	block(7.04,HIGH,-3.49,1.33,3.35,.21,"bcaa95","cimento")

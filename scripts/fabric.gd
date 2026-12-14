@@ -12,8 +12,24 @@ var points := {}
 var blockers: Array[Rect2] = []
 var columns: Array[Vector2] = []
 
-func material(key:String) -> StandardMaterial3D:
+const TILE_INFO:={
+	"pedra":[0,.87,.872,.53,1.33],"madeira":[1,.96,.39,.386,1.81],
+	"cimento":[2,.62,.02,.136,1.96],"muro":[3,.75,.06,.39,1.28],
+	"tapete":[4,.56,.0,1.,1.22],"couro":[5,.875,.417,.72,1.49],
+	"azulejo":[6,1.34,.39,1.,1.15],"pista":[7,.628,.18,.1,1.49],
+	"grama":[8,.927,.0,.68,1.374]
+}
+
+func material(key:String) -> Material:
 	if materials.has(key): return materials[key]
+	if key in TILE_INFO:
+		var tile:=ShaderMaterial.new()
+		tile.shader=preload("res://shaders/patrimonio.gdshader")
+		tile.set_shader_parameter("sheet",preload("res://assets/figurino/materiais.png"))
+		var names:=["tile","pitch","gloss","pigment","value"]
+		for i in 5: tile.set_shader_parameter(names[i],TILE_INFO[key][i])
+		materials[key]=tile
+		return tile
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.roughness = 0.82
@@ -150,3 +166,18 @@ func lamp(p:Vector3,c:String="ffb462",power:float=2.0,reach:float=5.) -> OmniLig
 func item(id:String,p:Vector3,prompt:String) -> void:
 	points[id] = [p,prompt]
 
+func advert(p:Vector3,extent:Vector2,angle:float) -> MeshInstance3D:
+	var decal:=MeshInstance3D.new()
+	var quad:=QuadMesh.new()
+	quad.size=extent
+	var ink:=StandardMaterial3D.new()
+	ink.albedo_texture=preload("res://assets/figurino/nono.png")
+	ink.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	ink.roughness=.73
+	quad.material=ink
+	decal.mesh=quad
+	decal.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(decal)
+	decal.position=p
+	decal.rotation.y=angle
+	return decal

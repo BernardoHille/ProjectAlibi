@@ -19,6 +19,7 @@ var session:=preload("session.gd").new()
 var state:=State.new()
 var chat:=Dialogue.new()
 var ui:=Screen.new()
+var reading:=""
 var actors:Dictionary={}
 var mode:="play"
 var testing:=false
@@ -33,6 +34,7 @@ var current_zone:="Estrada"
 var challenge_id:=""
 var truce:=0.
 var action_timer:=0.
+var hit_grace:=0.
 var recovery:=0.
 var recoveries:=0
 var trail:Array[Vector3]=[]
@@ -66,7 +68,7 @@ func _ready() -> void:
 	spawn("juninho","entrega",Vector3(-10.41,0,22.39),-2.56,"bd794d",.965)
 	spawn("celia","cozinha",Vector3(9.3,0,1.26),2.93,"b98061",.941)
 	spawn("ivo","guarda",Vector3(3.69,0,14.52),.46,"a36446",1.03)
-	spawn("lia","visita",Vector3(-8.4,0,-4.71),.51,"d8a17e",.942)
+	spawn("lia","visita",Vector3(-12.65,0,-4.51),-.89,"d8a17e",.942)
 	spawn("rafael","preso",Vector3(-11.46,-3.8,2.43),.08,"bd805b",.99)
 	spawn("augusto","alvo",Vector3(-8.19,0,-4.55),1.38,"dba17d",1.054)
 	spawn("marcelo","chefe",Vector3(7.22,3.8,-7.21),1.34,"8a573c",1.055)
@@ -99,6 +101,7 @@ func _ready() -> void:
 func spawn(id:String,style:String,p:Vector3,a:float,tint:String,height:float) -> void:
 	var npc:=NPC.new()
 	add_child(npc)
+	npc.local_enabled=house.art.local_enabled
 	npc.setup(id,style,tint,height)
 	npc.position=p
 	npc.rotation.y=a
@@ -108,7 +111,7 @@ func spawn(id:String,style:String,p:Vector3,a:float,tint:String,height:float) ->
 func switch(next:String) -> void:
 	mode=next
 	ui.page=0
-	if next in ["journal","dialogue","pause"]: sound.play("papel")
+	if next in ["journal","dialogue","pause","inspect"]: sound.play("papel")
 	ui.focus=0
 	ui.regions.clear()
 	hero.aiming=false
@@ -130,7 +133,10 @@ func on_event(id:String) -> void:
 		"alvo": tip("Objetivo concluído    /    Augusto Ferraz")
 		"pedido": tip("Pista registrada    /    O pedido do Beto")
 		"aberto": tip("Entrada autorizada    /    "+State.NAMES[state.role])
-		"dentro": tip("Objetivos disponíveis    /    TAB")
+		"dentro":
+			phone_index=Book.PHONE.size()
+			ui.subtitle=""
+			tip("Objetivos disponíveis    /    TAB")
 		"favor": tip("Oportunidade    /    Forno do Nono")
 		"entregue": tip("Entrega concluída    /    Permissão encerrada")
 		_: if State.NOTES.has(id): tip("Nova anotação no diário")
@@ -276,6 +282,9 @@ func interact() -> void:
 			if state.extract(actors.has("rafael") and actors.rafael.position.distance_to(hero.position)<4.8):
 				session.outcome()
 			else: tip("Falta   /   "+("  •  ".join(state.missing()) if not state.missing().is_empty() else "Traga Rafael até o carro"),4.)
+	if nearby in Screen.Dossier.PAGES and (nearby!="provas" or state.has("provas")):
+		reading=nearby
+		switch("inspect")
 
 func ambient(dt:float) -> void:
 	if state.time>tip_end: ui.tip=""
@@ -318,6 +327,7 @@ func _physics_process(dt:float) -> void:
 	session.tick(dt)
 	if mode=="play":
 		state.time+=dt
+		hit_grace=maxf(0.,hit_grace-dt)
 		action_timer=maxf(0.,action_timer-dt)
 		if hero.is_on_floor() and (trail.is_empty() or hero.position.distance_to(trail.back())>.72):
 			trail.append(hero.position)
@@ -366,6 +376,13 @@ func key_value(ev:InputEventKey) -> int:
 
 func _input(ev:InputEvent) -> void:
 	if testing and mode=="photo": return
+	if mode=="inspect":
+		var close_key:bool=ev is InputEventKey and ev.pressed and not ev.echo and key_value(ev) in [KEY_ESCAPE,KEY_SPACE,KEY_E,KEY_ENTER]
+		var click:bool=ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT
+		if close_key or click:
+			reading=""
+			switch("play")
+		return
 	if mode=="play":
 		if ev is InputEventMouseMotion: hero.look(ev.relative)
 		if ev is InputEventMouseButton:
@@ -444,6 +461,8 @@ func alarm(witness:NPC) -> void:
 	tip("Identidade comprometida    /    Afaste-se")
 
 func damage(amount:int) -> void:
+	if hit_grace>0. or mode!="play": return
+	hit_grace=1.32
 	sound.play("impacto")
 	state.hp=maxi(0,state.hp-amount)
 	tip("Ferido    /    %d%%"%state.hp,1.)

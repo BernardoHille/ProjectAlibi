@@ -1,4 +1,5 @@
 extends Control
+const Dossier=preload("res://data/dossier.gd")
 const Book=preload("res://data/dialogues.gd")
 const State=preload("mission.gd")
 const Dialogue=preload("dialogue.gd")
@@ -83,6 +84,7 @@ func _draw() -> void:
 		"play": hud()
 		"dialogue": conversation()
 		"journal": journal()
+		"inspect": inspect_page()
 		"photo": pass
 		_: menus()
 
@@ -134,6 +136,9 @@ func hud() -> void:
 	if prompt!="": centered_bar(h-146,"[ E ]     "+prompt)
 	if subtitle!="": centered_bar(h-89,speaker+"    /    "+subtitle)
 	if state.time<saved_until: text(w-245,93,"✓   Progresso salvo",16,GOLD,bold)
+	if game.hit_grace>.75:
+		var c:=Color(.75,.16,.08,(game.hit_grace-.75)*.57)
+		draw_rect(Rect2(1,1,w-2,h-2),c,false,18)
 	if state.hp<100:
 		panel(33,h-79,202,9,INK)
 		panel(34,h-78,2*state.hp,7,RED)
@@ -257,3 +262,30 @@ func menus() -> void:
 	mid(top+158,"OPERAÇÃO   /   CASA DE VIDRO",16,GOLD,bold)
 	for i in selection.size(): option(i,center-228,top+217+i*46,456,selection[i])
 	mid(top+561,game.session.notice,17,GOLD)
+
+func inspect_page() -> void:
+	shade()
+	var d:Array=Dossier.PAGES[game.reading]
+	var x:=center-354.
+	var y:=h*.5-239.
+	var ink:=Color("26262a")
+	var sepia:=Color("774f36")
+	var stamp:=Color("9f3927")
+	panel(x+9,y+12,708,478,Color("100e0cb0"))
+	panel(x,y,708,478,Color("ebdcb9"))
+	panel(x,y,708,6,stamp)
+	for i in 11:
+		draw_circle(Vector2(x+16,y+34+i*41),4,Color("504139"))
+	text(x+52,y+46,d[0],14,sepia,bold)
+	text(x+50,y+107,d[1],44,ink,narrow)
+	panel(x+51,y+126,604,2,ink)
+	panel(x+51,y+131,604,1,ink)
+	draw_multiline_string(font,Vector2(x+52,y+173),d[2],HORIZONTAL_ALIGNMENT_LEFT,604,19,9,ink)
+	panel(x+52,y+390,605,1,Color("976947"))
+	text(x+52,y+418,"NOTA DE CAMPO",13,sepia,bold)
+	text(x+52,y+449,d[3],17,ink,bold)
+	draw_set_transform(Vector2(x+609,y+64),-.095)
+	draw_rect(Rect2(-48,-23,98,46),stamp,false,2.5)
+	text(-47,8,d[4],21,stamp,bold,96,HORIZONTAL_ALIGNMENT_CENTER)
+	draw_set_transform(Vector2.ZERO)
+	centered_bar(y+532,"E   /   ESPAÇO      Guardar e voltar",PAPER)

@@ -16,3 +16,7 @@ M2 publicado em b70fa88. Três pisos navegáveis, investigação, Augusto em rot
 
 ## M4 · 14/12/2026
 M3 publicado em eb4302e. Vinte personagens, conversas sobre a cabeça, investigação opcional A escola de papel, área de lazer, garagem, água animada e noite. Trilha e sons originais, sem vozes. Agrupamento de malhas articuladas reduziu de 3.034 a 1.369 as chamadas na estrada na comparação com 15 atores. Depois a população cresceu para 20. Playtest jornal passou. Preset Windows e primeira exportação. No teste direto do executável, o teclado virtual não funcionou com o código físico isolado. Corrigido com suporte a códigos lógicos e físicos. Reexportação validada com Jogar por Enter, diário e pausa. Próximo marco é regressão, apresentação e entrega.
+
+## M5 · 14/12/2026
+M4 publicado em 43dbea2. Nova direção de arte aplicada à casa, aos personagens e à estrada. Análise de 255 candidatos de 14 famílias. Recriados o agente e seus figurinos no Blender com pintura de baixa resolução e animação por esqueleto. Conversão de veículos, jardim, copa e objetos de uso cotidiano, com biblioteca local opcional. Sete documentos legíveis durante a operação. SSIL e SSR no perfil alto. Galeria de comparação com efeitos de tela desligados e capturas da partida.
+A regressão cobre as seis ordens de objetivos. A rota da pizza foi concluída em 1080p com e sem complementos locais. Resultados e condições em TEST_REPORT.md. O próximo passe é a câmera de conversa, objetos de investigação, atuação e aprofundamento do percurso.

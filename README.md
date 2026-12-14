@@ -1,20 +1,44 @@
 # ÁLIBI
-**Operação Casa de Vidro** · thriller de infiltração social em terceira pessoa.
+### Operação 01 · Casa de Vidro
 
-Em desenvolvimento com Godot 4.8 stable, Forward+ e GDScript. Abra project.godot e use F5. Consulte [progresso](docs/PROGRESS.md) e [direção de produção](docs/MASTER_BRIEF.md).
+Um convite que não chegou. Uma pizza que está atrasada. Um empresário que pretende sumir esta noite.
 
-Prova técnica independente da cena principal:
-```
-godot --headless -s tests/probe.gd
-godot -s tests/probe.gd
-```
-Crie a pasta local builds antes de gravar capturas de diagnóstico.
+![Estrada de chegada](screenshots/estrada.jpg)
 
-## Primeira fatia jogável
-WASD para andar, mouse para girar, Shift para correr, C ou Ctrl para agachar, E para interagir. Use números ou clique nas falas. Tab abre o diário e Esc pausa. O marco inicial cobre a chegada e a entrega.
+Jogo brasileiro de infiltração social em terceira pessoa. Descubra uma maneira de entrar na residência de Augusto Ferraz, localize Rafael, recupere as provas e resolva o destino do anfitrião. A ordem muda o que as pessoas sabem e dizem. O carro de extração fica do outro lado da estrada.
 
-![Guarita](screenshots/fala.png)
-![Salão](screenshots/sala.png)
+## Jogar
 
-## Operação completa
-Já é possível cumprir os três objetivos em qualquer ordem e sair com Rafael. Esc permite salvar e abrir configurações. Acompanhe o informante no HUD. O jogo mantém um ponto automático e uma cópia anterior.
+1. Abra o arquivo `project.godot` no Godot 4.8 estável, com suporte a Forward+.
+2. Aguarde o primeiro carregamento dos recursos e pressione **F5**. A mansão e o elenco são montados na abertura da cena.
+3. Escolha **Jogar**. Experimente ouvir os dois seguranças perto da guarita antes de atravessar a estrada.
+
+| Comando | Ação |
+|---|---|
+| WASD e mouse | Caminhar e girar a câmera |
+| Shift, C ou Ctrl | Correr ou andar agachado |
+| E | Conversar, examinar, trocar de roupa, pedir que Rafael espere ou acompanhe |
+| Setas e Enter, números ou clique | Escolher uma resposta |
+| Tab e setas | Consultar o diário e virar páginas |
+| Botão direito e clique esquerdo | Focar e realizar uma ação de confronto a curta distância |
+| Esc | Fechar a leitura, sair de uma conversa ou abrir a pausa |
+
+O menu de pausa oferece salvamento e configurações de som, mouse e gráficos. A partida também mantém um ponto automático e uma cópia anterior. As conversas à distância usam caixas sobre os personagens, sem dublagem.
+
+![Salão ao entardecer](screenshots/sala.jpg)
+![O agente](screenshots/agente.jpg)
+![Leitura durante a missão](screenshots/jogo_bilhete.jpg)
+
+## Produção
+
+- [Direção de arte e fontes dos modelos](docs/ART_DIRECTION.md)
+- [Inventário dos pacotes e conversão](docs/ASSET_CATALOG.md)
+- [Testes](docs/TEST_REPORT.md) e [histórico de produção](docs/PROGRESS.md)
+- [Planta e circulação](docs/LEVEL_DESIGN.md), [decisões](docs/DECISIONS.md) e [briefing](docs/MASTER_BRIEF.md)
+- [Créditos](THIRD_PARTY_ASSETS.md)
+
+As capturas acima mostram a versão com recursos incluídos no repositório. Na cópia de desenvolvimento, objetos de cena e personagens adicionais podem usar uma biblioteca local opcional. A missão inteira funciona sem ela.
+
+## Exportação
+
+Instale os templates da mesma versão do Godot e crie a pasta `builds/Alibi`. Com os recursos importados, use o preset *Windows Desktop* ou execute `godot --headless --export-release "Windows Desktop" builds/Alibi/Alibi.exe`. Mantenha o arquivo de dados junto ao executável. Os arquivos de desenvolvimento e as capturas ficam fora da exportação.

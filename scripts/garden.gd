@@ -45,7 +45,7 @@ func garden() -> void:
 	# Poolside service cabinet.
 	block(17.27,0,-8.26,1.31,1.44,.51,"354b50","metal")
 	sign_at(Vector3(17.27,1.16,-8.002),"PISCINA",.00254)
-	sign_at(Vector3(17.27,.93,-8.002),"L Vector3.UP Z   /   0 2",.00174)
+	sign_at(Vector3(17.27,.93,-8.002),"L U Z   /   0 2",.00174)
 	status_light=preload("fabric.gd").new()
 	add_child(status_light)
 	status_light.box(Vector3(17.27,.68,-7.97),Vector3(.12,.068,.04),"ffffff","light")

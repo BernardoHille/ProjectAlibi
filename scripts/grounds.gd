@@ -1,5 +1,7 @@
 extends "fabric.gd"
 
+var art:=preload("curation.gd").new()
+
 const DARK="252830"
 const WOOD="b26e47"
 const PALE="efdfc6"
@@ -9,12 +11,14 @@ var gate:Node3D
 var gate_hit:CollisionShape3D
 
 func landscape() -> void:
+	art.name="Acervo"
+	add_child(art)
 	rng.seed=19099
 	# Road shoulder and garden around a hollow foundation.
 	block(0,-.29,26,140,.29,8,"686777","pista")
 	for side:int in [-1,1]:
-		block(0,.001,26+side*3.72,140,.006,.11,"ece4c5","pista",false)
-		block(0,.002,26+side*.105,140,.006,.107,"ffbd53","pista",false)
+		block(0,.001,26+side*3.72,140,.006,.11,"ece4c5","linho",false)
+		block(0,.002,26+side*.105,140,.006,.107,"ffbd53","linho",false)
 		block(0,-.31,26+side*5,140,.30,2,"988674","pista")
 		solid(Vector3(32*side,2,0),Vector3(.2,5,90))
 		solid(Vector3(0,2,33*side),Vector3(80,5,.2))
@@ -25,12 +29,8 @@ func landscape() -> void:
 	block(0,-.2,13,5,.201,16,"b9afa2","pedra")
 	block(0,-.19,6.6,29,.19,3.2,"d5c8ae","pedra")
 	block(6,-.16,14.6,9,.16,2,"bab19d","pedra")
-	for i in 38:
-		var a:=TAU*i/38.
-		var p:=Vector3(cos(a)*93,-14,sin(a)*93)
-		var h:=rng.randf_range(21,34)+5*sin(i*1.61)
-		pot(p,h,38,9,"434f61" if i%2 else "354453",8)
-		pot(p+Vector3.UP*h,2.4,9,.1,"39485b",8)
+	ridges()
+	for i in 38: rng.randf()
 	for i in 100:
 		var p:=Vector3(rng.randf_range(-57,57),-.3,rng.randf_range(-50,51))
 		if absf(p.x)<29 and p.z>-28 and p.z<34: continue
@@ -118,10 +118,27 @@ func landscape() -> void:
 	body.add_child(gate_hit)
 	car(Vector3(-12,0,21.08),true,"eee8d9")
 	car(Vector3(6,0,30.96),false,"343848")
-	item("van",Vector3(-13.72,1,21.94),"Pegar uniforme e pizza")
+	item("van",Vector3(-13.61,1.12,22.303),"Pegar uniforme e pizza")
 	car(Vector3(15.7,0,21.19),false,"432837")
 	item("ordem",Vector3(13.18,1.,21.31),"Vestir uniforme de manutenção")
 	item("carro",Vector3(5.7,1.,30.),"Sair da serra")
+
+func ridge_point(a:float,band:int) -> Vector3:
+	var t:=a+band*1.99
+	var r:=78.+band*41.+14.*cos(t*5.)
+	var y:=11.+band*8.4+4.*sin(3.*t)+3.54*sin(t*8.)+1.84*cos(t*22.)+.57*sin(t*63.)
+	return Vector3(cos(a)*r,y,sin(a)*r)
+
+func ridges() -> void:
+	for band in 3:
+		var hue:=Color(["293c3a","405367","687489"][band])
+		for i in 180:
+			var a:=ridge_point(TAU*i/180.,band)
+			var b:=ridge_point(TAU*(i+1)/180.,band)
+			var c:=Vector3(b.x*.8,-12,b.z*.8)
+			var d:=Vector3(a.x*.8,-12,a.z*.8)
+			var st:=surface(a,"")
+			face(st,a,b,c,d,hue)
 
 func broadleaf(p:Vector3,h:float,bloom:bool=false) -> void:
 	var base:=p+Vector3(.21,h*.43,.13)
@@ -136,9 +153,11 @@ func broadleaf(p:Vector3,h:float,bloom:bool=false) -> void:
 		for j in (7 if bloom else 3):
 			var c:=Vector3(cos(j*2.4),rng.randf_range(-.55,.48),sin(j*2.4))*r*.61+b
 			var m:=r*rng.randf_range(.52,.99)
-			var hue:String=["f7a527","fab334","ebb653","ec8d19","ffca51"][rng.randi()%5] if bloom else ["354827","334932","243d32","596533"][rng.randi()%4]
-			pot(c-Vector3.UP*m*.72,m*.74,m*.34,m,hue,7,"grama")
-			pot(c,m*.62,m,m*.28,hue,7,"grama")
+			rng.randi()
+			if j>0:continue
+			var id:="bush_02" if bloom and i%3!=0 else "bush_05"
+			if p.length()>26. and art.has("home_tree_001"): id="home_tree_001"
+			art.crown(id,c.lerp(b,.54),m*3.32,m*2.17,a)
 
 func pine(p:Vector3,h:float,hit:bool) -> void:
 	var top:=p+Vector3.UP*h
@@ -155,15 +174,16 @@ func pine(p:Vector3,h:float,hit:bool) -> void:
 		for k in (3 if hit else 1):
 			var q:=tip+Vector3(cos(a+2*k),0,sin(a+2*k))*h*.049
 			var r:=rng.randf_range(.065,.108)*h
-			pot(q-Vector3.UP*.23,.42,r*.37,r,["203e32","244837","38513b"][i%3],6,"grama")
-			pot(q+Vector3.UP*.19,.52,r,r*.32,["486530","375b38","57693c"][i%3],6,"grama")
+			if k>0:continue
+			var id:="bush_05" if hit or not art.has("home_tree_001") else "home_tree_001"
+			art.crown(id,q+Vector3.UP*.14,r*3.38,r*.967,a)
 
 func fern(p:Vector3,h:float) -> void:
 	var st:=surface(p,"")
 	for i in 17:
 		var a:=i*2.4
 		var dir:=Vector3(cos(a),0,sin(a))
-		var perp:=Vector3(-dir.z,0,dir.x)*h*.073
+		var perp:=Vector3(-dir.z,0,dir.x)*h*.034
 		var tip:=p+(dir*rng.randf_range(.22,.96)+Vector3.UP*rng.randf_range(.12,.82))*h
 		var mid:=tip.lerp(p,.45)+Vector3.UP*.33*h
 		var col:=Color(["355233","596d32","788540","234c39","697a38"][i%5])
@@ -171,35 +191,88 @@ func fern(p:Vector3,h:float) -> void:
 		face(st,p,tip,mid+perp,mid+perp,col.lightened(.08))
 
 func car(p:Vector3,van:bool,col:String) -> void:
+	if van and art.has("car4"):
+		art.place("car4",p,4.35,PI/2)
+		solid(p+Vector3(0,.891,0),Vector3(4.31,1.806,1.948))
+		for side:int in [-1,1]:
+			var board:=advert(p+Vector3(-.632,1.222,side*1.015),Vector2(2.448,.941),0. if side>0 else PI)
+			board.rotation.x=-.127
+			lamp(p+Vector3(2.29,.716,side*.571),"ffda91",.39,2.4)
+		advert(p+Vector3(-2.118,1.217,0),Vector2(1.59,.72),-PI/2)
+		return
+	if not van:
+		var id:="car2" if p.z>25. else ("car5" if p.z<10. else "car3")
+		if art.has(id):
+			var model:=art.place(id,p+Vector3.UP*.003,4.4 if id!="car3" else 4.12,PI/2)
+			solid(p+Vector3(0,.755,0),Vector3(4.31,1.51,1.75))
+			if p.z>25:
+				art.fleet=model
+				lamp(p+Vector3(-2.43,.71,-.45),"ff5434",.53,1.96)
+				lamp(p+Vector3(1.01,1.94,-1.06),"ffd997",1.63,4.2)
+			return
 	var st:=surface(p,"metal")
 	var windshield:="2c4147"
-	var rows:=[[-2.18,.36,.78],[-2.12,.88,.88],[-1.29,.95,.88],[-.95,1.87,.81],[.64,1.9,.81],[1.29,.94,.87],[2.03,.82,.82],[2.12,.38,.8]] if not van else [[-2.2,.36,.79],[-2.2,1.84,.855],[-2.08,1.98,.83],[.26,1.98,.835],[.44,1.72,.81],[.88,1.69,.78],[1.49,1.01,.86],[2.03,.91,.83],[2.14,.37,.78]]
+	var rows:=[[-2.18,.32,.765],[-2.17,.816,.849],[-1.46,.926,.886],[-.79,1.439,.735],[.51,1.45,.736],[1.236,.882,.871],[2.102,.758,.823],[2.162,.316,.795]] if not van else [[-2.2,.36,.79],[-2.2,1.84,.855],[-2.08,1.98,.83],[.26,1.98,.835],[.44,1.72,.81],[.88,1.69,.78],[1.49,1.01,.86],[2.03,.91,.83],[2.14,.37,.78]]
 	for i in rows.size():
 		var a:Array=rows[i]
 		var b:Array=rows[(i+1)%rows.size()]
 		var glass:bool=(i==5 if van else i in [2,4])
 		face(st,p+Vector3(a[0],a[1],a[2]),p+Vector3(b[0],b[1],b[2]),p+Vector3(b[0],b[1],-b[2]),p+Vector3(a[0],a[1],-a[2]),Color(windshield if glass else col))
 		for s:int in [-1,1]:
-			var start:=p+Vector3(0,.66,s*.872)
+			var start:=p+Vector3(0,.626,s*.873)
 			face(st,start,p+Vector3(a[0],a[1],a[2]*s),p+Vector3(b[0],b[1],b[2]*s),p+Vector3(b[0],b[1],b[2]*s),Color(col))
-	solid(p+Vector3(0,.79,0),Vector3(4.26,1.58,1.72))
+	solid(p+Vector3(0,.776,0),Vector3(4.31,1.534,1.741))
+	box(p+Vector3(0,.32,0),Vector3(3.75,.126,1.54),BLACK)
+	box(p+Vector3(-2.212,.572,0),Vector3(.053,.23,1.56),BLACK)
+	box(p+Vector3(-2.245,.55,0),Vector3(.039,.149,.478),"f1e2c2")
+	sign_at(p+Vector3(-2.268,.554,0),"BNT  5421" if van else "SRA  1978",.00136,-PI/2,BLACK)
+	if not van:
+		box(p+Vector3(-.144,1.443,0),Vector3(1.32,.032,1.451),col,"metal")
+		for i in 6:
+			var f:=.13*i
+			box(p+Vector3(-1.448+.67*f,.942+.51*f,0),Vector3(.012,.009,1.55-.16*f),"5f6567")
+		if p.z>25:
+			lamp(p+Vector3(-2.43,.74,-.45),"ff5434",.48,1.96)
+			lamp(p+Vector3(1.01,1.94,-1.06),"ffd997",1.73,4.2)
 	for s:int in [-1,1]:
 		for x:float in [-1.41,1.43]:
 			var a:=p+Vector3(x,.345,s*.752)
 			rod(a,a+Vector3(0,0,s*.183),.353,.353,BLACK,12)
 			a.z+=s*.184
-			rod(a,a+Vector3(0,0,s*.019),.205,.205,"bfbbaa",10,"metal")
-			rod(a,a+Vector3(0,0,s*.036),.092,.092,DARK,8)
-		box(p+Vector3(0,.53,.881*s),Vector3(4.13,.084,.034),DARK)
-		box(p+Vector3(1.17,1.12,s*.98),Vector3(.19,.13,.26),DARK)
-		box(p+Vector3(2.126,.752,s*.551),Vector3(.055,.17,.4),"fff7ca","light")
-		box(p+Vector3(-2.204,.765,s*.63),Vector3(.04,.25,.19),"c82524")
+			rod(a,a+Vector3(0,0,s*.019),.221,.221,"aeb4b3",14,"metal")
+			rod(a,a+Vector3(0,0,s*.036),.145,.145,DARK,12)
+			for k in 6:
+				var phi:=k*PI/3.
+				var center:=a+Vector3(0,0,s*.043)
+				rod(center,center+Vector3(.195*cos(phi),.195*sin(phi),0),.036,.026,"c9c4b9",5,"metal")
+			rod(a+Vector3(0,0,s*.044),a+Vector3(0,0,s*.068),.065,.065,"918f8c",9,"metal")
+		box(p+Vector3(0,.481,.881*s),Vector3(4.13,.049,.042),DARK)
+		box(p+Vector3(0,.802,.875*s),Vector3(4.05,.021,.032),"c1b6a5","metal")
+		box(p+Vector3(.974,.967,s*.941),Vector3(.203,.12,.241),DARK)
+		box(p+Vector3(.868,.976,s*.976),Vector3(.014,.079,.158),"84979a","metal")
+		box(p+Vector3(2.126,.664,s*.551),Vector3(.061,.147,.425),"c7b79a","metal")
+		box(p+Vector3(2.161,.665,s*.537),Vector3(.017,.109,.312),"fff7ca","light" if van else "")
+		box(p+Vector3(-2.236,.643,s*.532),Vector3(.064,.152,.445),"da3224")
+		box(p+Vector3(-2.27,.689,s*.532),Vector3(.013,.052,.415),"ff6835")
 		box(p+Vector3(s*2.13,.411,0),Vector3(.21,.19,1.68),DARK)
-		var lo:=.37 if van else -.84
-		var y:=1.62 if van else 1.801
-		face(st,p+Vector3(lo,.996,s*.887),p+Vector3(lo,y,s*.84),p+Vector3(.805,y,s*.84),p+Vector3(1.31,.996,s*.887),Color(windshield))
-		box(p+Vector3(.388,1.34,s*.893),Vector3(.06,.735,.04),BLACK)
-		box(p+Vector3(.53,.913,s*.892),Vector3(.155,.037,.035),BLACK)
+		var lo:=.37 if van else -1.302
+		var yl:=1.016 if van else .914
+		var y:=1.62 if van else 1.395
+		var a:=p+Vector3(lo,yl,s*.89)
+		var b:=p+Vector3(.38 if van else -.754,y,s*(.843 if van else .777))
+		var c:=p+Vector3(.831 if van else .475,y,s*(.843 if van else .777))
+		var d:=p+Vector3(1.31 if van else 1.106,yl,s*.896)
+		face(st,a,b,c,d,Color(windshield))
+		for pair:Array in [[a,b],[b,c],[c,d],[d,a]]:
+			rod(pair[0],pair[1],.026,.026,DARK,5)
+		if not van:
+			rod(a.lerp(d,.49),b.lerp(c,.49),.049,.052,BLACK,5)
+			for dx:float in [-1.16,-.01,1.065]:
+				rod(p+Vector3(dx,.53,s*.884),p+Vector3(dx,.898,s*.891),.007,.007,BLACK,4)
+			box(p+Vector3(-1.01,.751,s*.89),Vector3(.176,.034,.032),BLACK)
+			box(p+Vector3(-.028,.751,s*.89),Vector3(.172,.034,.032),BLACK)
+		else:
+			box(p+Vector3(.53,.913,s*.892),Vector3(.155,.037,.035),BLACK)
 		if van:
 			box(p+Vector3(-.943,1.308,.883*s),Vector3(2.29,.93,.024),"af221d")
 			box(p+Vector3(-.94,.773,.89*s),Vector3(2.36,.084,.029),"27845e")

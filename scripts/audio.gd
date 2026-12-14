@@ -13,6 +13,8 @@ func start(g:Node) -> void:
 			AudioServer.set_bus_name(AudioServer.bus_count-1,id)
 	enabled=DisplayServer.get_name()!="headless"
 	if not enabled: return
+	for id:String in ["car_door_close","car_engine_start_up","car_acceleration"]:
+		files[id]=load("res://assets/som/"+id+".ogg")
 	for id:String in ["vidro","pulso","vento","mata","agua","louca","porta","nota","impacto","papel","piso1","piso2","piso3","rua1","rua2","rua3","madeira1","madeira2","madeira3"]:
 		files[id]=load("res://assets/som/"+id+".wav")
 	for id:String in ["vidro","pulso","vento","mata","agua","louca"]:
