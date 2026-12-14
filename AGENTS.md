@@ -1,0 +1,1 @@
+Consulte docs/MASTER_BRIEF.md e docs/PROGRESS.md. Preserve o português brasileiro e a separação entre dados narrativos, estado e apresentação. Execute os testes antes de integrar mudanças. Use GODOT_MCP_RUNTIME=0 em testes CLI. Não versione caches, configurações privadas, builds ou capturas temporárias.
