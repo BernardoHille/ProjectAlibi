@@ -1,4 +1,4 @@
-extends "grounds.gd"
+extends "interiors.gd"
 
 var box_on_counter:Node3D
 
@@ -56,11 +56,14 @@ func build() -> void:
 	shell()
 	lounge()
 	kitchen()
+	basement()
+	upstairs()
+	reserve()
+	office()
 	finish()
 
 func shell() -> void:
-	block(0,-.25,-2.5,30,.25,15,PALE,"pedra")
-	block(0,3.53,-2.5,32,.27,16.7,"ebd8bc")
+	floors()
 	block(0,7.15,-2.5,31.3,.3,16.4,"e8d4ad")
 	for y:float in [0,3.8]:
 		block(-12.1,y,5,5.8,3.53,.32,"dab18a","muro")
@@ -105,7 +108,7 @@ func shell() -> void:
 		var p:=Vector3(sin(a)*.46,.56+i*.138,1.53+cos(a)*.39)
 		rod(p,p+Vector3(cos(a)*.63,.3,-sin(a)*.63),.139,.075,"d9692e",6,"metal")
 	lamp(Vector3(-1,1.92,2.2),"ff9254",2.3,4.2)
-	for i in 8: pendant(Vector3(-2.2+cos(i*2.4)*.91,2.25+i*.125,-2+sin(i*2.4)*.91),3.53)
+	for i in 8: pendant(Vector3(-1.82+cos(i*2.4)*.85,3.12+i*.432,-2+sin(i*2.4)*.91),7.15)
 	lamp(Vector3(-2,2,-2),"ffae5f",3.9,6.)
 	for p:Vector3 in [Vector3(-7.2,0,4.26),Vector3(5.64,0,4),Vector3(14.36,0,4.26),Vector3(-14.25,0,-9.25),Vector3(6.85,0,-9.35)]:
 		planter(p)

@@ -121,8 +121,9 @@ func animate(dt:float,speed:float,crouch:bool=false) -> void:
 	var swing:=sin(phase)*walking+.103*(1.-walking)
 	var idle:=sin(phase)*.023*(1.-walking)
 	var strike:=sin(gesture*PI/.45)
-	rig.position.y=-duck*.32+down*.12+(1.-cos(phase*2.-PI))*.022*walking
-	rig.rotation.x=down*1.52
+	rig.position.y=-duck*.32+down*.124+(1.-cos(phase*2.-PI))*.022*walking
+	rig.rotation.x=down*1.56
+	rig.position.z=-down*.81
 	joints.Chest.rotation=Vector3(-.045-run*.21-duck*.4+idle, swing*.125-strike*.7,idle)
 	joints.Head.rotation=Vector3(.04+duck*.32+sin(phase*3.)*.08*float(talking),idle*5.,0)
 	for s:int in [-1,1]:

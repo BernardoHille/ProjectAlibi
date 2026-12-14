@@ -10,3 +10,6 @@ Tests/logic.gd com 177 verificações sem falhas. Tests/play.gd com rotas pizza,
 
 ## M2 · 14/12/2026
 M1 publicado em 5556df4. Adicionada navegação Recast sobre colisões, rotinas de Ivo, Célia e Lia, suspeita individual, conversa contextual, advertência, escalada e dano. tests/social.gd passou os 10 cenários com posições controladas (não é uma partida). Percursos pizza, social e muro repetidos com NPCs ativos sem falhas. Próximo marco é a integração vertical e a missão completa.
+
+## M3 · 14/12/2026
+M2 publicado em b70fa88. Três pisos navegáveis, investigação, Augusto em rotina, resgate e extração com Rafael, consequência de testemunhas, câmera final, resultado, configurações e pontos de controle. Três playtests headless completos com inputs, pizza (resgate, provas, alvo), social (provas, resgate, alvo), muro (alvo, provas, resgate). Nenhum reposicionamento de recuperação. Uma partida com alerta. Teste save.gd passou 13 verificações. Playtest social gráfico com 5.110 frames de física até os resultados, sem erro. A duração de 1min17s no relógio de missão desse teste usa percurso direto, aceleração de escolhas e exclui as conversas. Não mede a primeira partida humana. Próximo marco é arte, paisagismo, áudio, profundidade social e otimização.

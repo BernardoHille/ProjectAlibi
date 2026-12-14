@@ -54,6 +54,37 @@ const NODES := {
 "ivo":["Minha filha pediu pra eu gravar o jogo. Bem hoje a TV da copa resolveu sair do ar.",[["Torcer pelo rádio dá mais sorte.","",""]]],
 "lia":["O Ferraz jurou que hoje ia ser um jantar entre amigos. Já contei três discursos e nem serviram a entrada.",[["Onde ele está?","varanda","brinde"],["Bom jantar.","",""]]],
 "brinde":["Ele fica nessa dança entre a sala e a varanda. Toda hora sai pra atender o telefone.",[["Obrigado.","",""]]],
+"rafael":["Quem é você? O Ferraz mandou acertar as contas?",[
+	["Vim tirar você daqui.","","retorno"],["O que você descobriu?","","trama"],["Espera, vou olhar o corredor.","",""]]],
+"retorno":["Demorou, hein? Consigo andar. Escuta, lá no escritório tem um livro verde de 1999. Tem gente muito maior que o Ferraz envolvida nisso.",[
+	["Vamos. Fique perto de mim.","seguir",""],["Vou buscar o livro. Espere aqui.","ficar","","sem_provas"],["Quem mais está envolvido?","","trama"],["Fique aqui até eu voltar.","ficar",""]]],
+"trama":["Eles lançam pontes e escolas que nunca saíram do papel. Eu assinei duas daquelas notas antes de entender. Vão jogar tudo nas minhas costas.",[
+	["Vem comigo. Preciso do seu depoimento.","seguir",""],["Então espere aqui.","ficar",""]]],
+"solto":["E agora? Não vou ficar mais uma noite aqui embaixo.",[
+	["Fique perto. Vamos sair.","seguir",""],["Espere aqui. Volto já.","ficar",""],["Me conte sobre as obras.","","trama"]]],
+"augusto":["Desculpe, nós já nos conhecemos? Tenho a impressão de ter visto você em algum lançamento.",[
+	["Foi no jantar do Instituto.","reuniao","negocios"],["Fiquei sabendo da viagem.","","viagem","voo"],
+	["As escolas no livro de 1999 não existem.","","confronto","provas"],["Rafael me mandou.","","confronto","resgate"],
+	["Quero encerrar isso, Ferraz.","","duelo"],["Engano seu. Boa noite.","",""]]],
+"viagem":["O Lucas fala demais. A gente se mata pra dar emprego e não pode nem tirar férias em paz.",[["É só uma viagem?","","negocios"],["Boa viagem.","",""]]],
+"negocios":["A primeira escola foi em 99. Tem até uma fotografia no escritório. A serra inteira veio cortar a fita.",[["Gostaria de ver essa fotografia.","catalogo","visita"],["E as outras?","","confronto"],["Aproveite a festa.","",""]]],
+"visita":["Suba pela galeria, vire à esquerda. Se o Marcelo implicar, diga que a casa ainda é minha.",[["Obrigado.","",""]]],
+"confronto":["Você não imagina quantas pessoas assinaram aquelas folhas. Se eu cair, não caio sozinho.",[["É pra isso que estou aqui.","","duelo"],["A conversa acaba aqui.","",""]]],
+"duelo":["Espera. Quanto te ofereceram? Eu cubro.",[["[Ação] Eliminar Augusto Ferraz.","alvo",""],["Ainda não terminamos.","",""]]],
+"marcelo":["O doutor não recebe mais fornecedores a esta hora. O jantar está servido lá embaixo.",[["O que houve na adega?","bilhete","ordens"],["Entendido.","",""]]],
+"ordens":["Depósito três, assunto da família. Esquece que ouviu.",[["Sem problema.","",""]]],
+"lucas":["Deixo o carro ligado, desligo o carro... já faz duas horas que estou esperando.",[
+	["Vai pra longe hoje?","voo","voo"],
+	["Precisa de ajuda?","ordem","ajuda","sem_caixa"],
+	["Boa sorte.","",""]]],
+"voo":["Até o aeroporto. E faz um favor, não comenta com a dona Célia. Ele nem se despediu do pessoal.",[["Fica entre nós.","",""]]],
+"ajuda":["A iluminação da piscina pifou de novo. A equipe me deixou uma ordem de serviço e um uniforme no porta-malas.",[["Deixa que eu resolvo.","",""]]],
+"rui":["Devolvi minha taça cheia. Já perdi a conta dos brindes.",[["Saúde.","",""]]],
+"vera":["Rafael? Ele nunca faltava a um jantar desses. Pergunte pra Célia.",[["Vou procurar por ela.","",""]]],
+"tomas":["Minha mãe estudou naquela primeira escola. Hoje só tem mato no terreno.",[["O que houve?","reuniao","obras"],["Com licença.","",""]]],
+"obras":["O Instituto anuncia reforma todo ano. A última vez que eu vi pedreiro lá foi no século passado.",[["Estranho.","",""]]],
+"dora":["Se o patrão perguntar, a sobremesa estava na geladeira quando saí.",[["Vou guardar o segredo.","",""]]],
+"mauro":["Quem ganha na rodada de domingo? O pessoal da portaria apostou um jantar.",[["Pelo visto, uma pizza.","",""]]],
 "aborda":["Ô, amigo. O que está fazendo aqui?",[
 	["O Beto pediu que eu procurasse a Célia.","passar","segue","beto_ok"],
 	["Vim registrar o brinde do Instituto.","passar","segue","foto_ok"],

@@ -10,6 +10,7 @@ var place:=""
 
 func allowed(condition:String) -> bool:
 	match condition:
+		"sem_provas": return not state.has("provas")
 		"sem_caixa": return not state.has("caixa")
 		"beto_ok": return state.has("gorjeta") and place=="Salão"
 		"foto_ok": return state.has("reuniao") and state.role=="visita" and place=="Galeria" and speaker!="marcelo"
@@ -23,6 +24,7 @@ func begin(who:String,zone:String,override:String="") -> void:
 	if who in ["beto","nilo"]:
 		if state.pizza() and not state.has("entrega"): id="pizza"
 		elif state.has("aberto"): id="liberado"
+	elif who=="rafael" and state.has("resgate"): id="solto"
 	elif who=="juninho" and state.has("favor"): id="kit"
 	elif who=="celia" and state.pizza(): id="cozinha"
 	go(id if override=="" else override)
@@ -33,6 +35,11 @@ func go(id:String) -> void:
 	if id.is_empty(): return
 	var d:Array=Book.NODES[id]
 	line=d[0]
+	if id=="retorno":
+		var proof:="O livro já está com você? Então temos uma chance." if state.has("provas") else "Livro verde de 1999, no escritório. Anotei tudo lá."
+		var host:="Ferraz morreu? Os sócios dele ainda estão soltos." if state.has("alvo") else "Ainda dá tempo de pegar o Ferraz."
+		line="Consigo andar. "+proof+" "+host
+	elif id=="solto" and state.has("alvo") and state.has("provas"): line="O livro, o Ferraz... acabou? Vamos embora, por favor."
 	for o:Array in d[1]:
 		if o.size()<4 or allowed(o[3]): options.append(o)
 

@@ -13,6 +13,7 @@ const Screen=preload("ui.gd")
 @onready var sun:Tlighting=$Entardecer
 @onready var hero:Tplayer=$Agente
 @onready var camera:Camera3D=$Camera3D
+var session:=preload("session.gd").new()
 var state:=State.new()
 var chat:=Dialogue.new()
 var ui:=Screen.new()
@@ -30,6 +31,9 @@ var current_zone:="Estrada"
 var challenge_id:=""
 var truce:=0.
 var action_timer:=0.
+var recovery:=0.
+var recoveries:=0
+var trail:Array[Vector3]=[]
 var nav:=preload("nav.gd").new()
 var last_pose:Transform3D
 var subtitle_end:=0.
@@ -58,6 +62,15 @@ func _ready() -> void:
 	spawn("celia","cozinha",Vector3(9.3,0,1.26),2.93,"b98061",.941)
 	spawn("ivo","guarda",Vector3(3.69,0,14.52),.46,"a36446",1.03)
 	spawn("lia","visita",Vector3(-8.4,0,-4.71),.51,"d8a17e",.942)
+	spawn("rafael","preso",Vector3(-11.46,-3.8,2.43),.08,"bd805b",.99)
+	spawn("augusto","alvo",Vector3(-8.19,0,-4.55),1.38,"dba17d",1.054)
+	spawn("marcelo","chefe",Vector3(7.22,3.8,-7.21),1.34,"8a573c",1.055)
+	spawn("mauro","guarda",Vector3(-1.,-3.8,-2.16),.31,"bc8968",.992)
+	spawn("lucas","motorista",Vector3(12.68,0,22.97),-2.81,"976348",1.02)
+	spawn("rui","motorista",Vector3(-4.53,0,-11.8),-2.1,"cf9974",1.012)
+	spawn("vera","visita",Vector3(3.7,0,-11.68),1.54,"ab7055",.978)
+	spawn("dora","cozinha",Vector3(9.38,0,-1.49),-.39,"804833",.926)
+	spawn("tomas","civil",Vector3(-8.11,0,3.18),1.24,"c49372",1.008)
 	chat.state=state
 	state.changed.connect(on_event)
 	var layer:=CanvasLayer.new()
@@ -68,7 +81,7 @@ func _ready() -> void:
 		testing=true
 		mode="photo"
 		await preload("res://tests/photos.gd").new().run(self)
-	else: switch("play")
+	else: session.start(self)
 
 func spawn(id:String,style:String,p:Vector3,a:float,tint:String,height:float) -> void:
 	var npc:=NPC.new()
@@ -88,7 +101,15 @@ func switch(next:String) -> void:
 	ui.queue_redraw()
 
 func on_event(id:String) -> void:
+	if id in ["dentro","entregue","resgate","provas","alvo"]:
+		session.pending=true
+		session.timer=.84
 	match id:
+		"resgate":
+			state.set_once("aberto")
+			tip("Rafael libertado    /    Converse para mudar a ordem")
+		"provas": tip("Objetivo concluído    /    Arquivos recuperados")
+		"alvo": tip("Objetivo concluído    /    Augusto Ferraz")
 		"pedido": tip("Pista registrada    /    O pedido do Beto")
 		"aberto": tip("Entrada autorizada    /    "+State.NAMES[state.role])
 		"dentro": tip("Objetivos disponíveis    /    TAB")
@@ -115,6 +136,11 @@ func select_target() -> void:
 	for id:String in actors.keys()+house.points.keys():
 		var person:=actors.has(id)
 		if person and actors[id].dead: continue
+		if id=="rafael" and not state.has("cela"): continue
+		if id=="cela" and state.has("cela"): continue
+		if id=="provas" and state.has("provas"): continue
+		if id=="bancada" and not state.pizza(): continue
+		if id=="ordem" and not state.has("ordem"): continue
 		if id=="van" and (state.has("caixa") or state.has("entregue")): continue
 		var pos:Vector3=actors[id].position+Vector3.UP*1.3 if person else house.points[id][0]
 		var rel:=pos-hero.position-Vector3.UP*1.21
@@ -154,18 +180,12 @@ func decide(i:int) -> void:
 	if mode=="dialogue":
 		var effect:=chat.choose(i)
 		if effect in ["passar","recuar","insistir"]: resolve(effect)
+		if effect=="alvo": eliminate(actors.augusto)
 		if effect=="invalido": tip("Termine a entrega primeiro.")
 		if chat.node.is_empty(): close_chat()
 		ui.focus=0
 		ui.queue_redraw()
-	elif mode=="fail":
-		if i==0: get_tree().reload_current_scene()
-		else: get_tree().quit()
-	elif mode=="pause":
-		match i:
-			0: switch("play")
-			1: get_tree().reload_current_scene()
-			2: get_tree().quit()
+	elif mode not in ["journal","ending"]: session.choose(i)
 
 func interact() -> void:
 	if nearby=="": return
@@ -176,6 +196,29 @@ func interact() -> void:
 		converse(nearby)
 		return
 	match nearby:
+		"ordem":
+			if state.apply("servico"):
+				hero.dress("apoio")
+				tip("Ordem de serviço    /    Iluminação da piscina")
+		"bilhete":
+			state.apply("bilhete")
+			tip("Registro de turno    /    Rafael · Depósito 03 · sem visitas",4.)
+		"cela":
+			if state.has("bilhete") or state.has("celia"):
+				state.set_once("cela")
+				tip("Depósito 03    /    Porta liberada")
+			else: tip("Ocupado    /    Consulte o registro de turno junto à escada")
+		"safra":
+			state.apply("caderno")
+			tip("1999    /    Reservado no escritório de A. Ferraz")
+		"retrato":
+			state.apply("catalogo")
+			tip("1999    /    O recorte verde coincide com o livro da mesa")
+		"provas":
+			if state.apply("provas"):
+				house.ledger.hide()
+				subtitle("Contato","Recebi os arquivos. "+("Agora traga o Rafael." if state.has("resgate") else "Falta encontrar o Rafael lá embaixo."),4.3)
+			else: tip("Qual volume? Uma anotação cita a foto de inauguração nesta sala.",4.)
 		"van":
 			if state.apply("kit"):
 				hero.dress(state.role)
@@ -194,7 +237,7 @@ func interact() -> void:
 			else: tip("Bancada de entregas")
 		"carro":
 			if state.extract(actors.has("rafael") and actors.rafael.position.distance_to(hero.position)<4.8):
-				switch("result")
+				session.outcome()
 			else: tip("Falta   /   "+("  •  ".join(state.missing()) if not state.missing().is_empty() else "Traga Rafael até o carro"),4.)
 
 func ambient(dt:float) -> void:
@@ -229,9 +272,19 @@ func ambient(dt:float) -> void:
 		actors[id].talking=ui.overhead.has(id)
 
 func _physics_process(dt:float) -> void:
+	if mode=="ending":
+		session.finale(dt)
+		return
 	if mode not in ["play","photo","dialogue"]: return
+	session.tick(dt)
 	if mode=="play":
 		state.time+=dt
+		action_timer=maxf(0.,action_timer-dt)
+		if hero.is_on_floor() and (trail.is_empty() or hero.position.distance_to(trail.back())>.72):
+			trail.append(hero.position)
+			if trail.size()>30: trail.pop_front()
+		var target_dusk:=clampf(state.time/1800.+state.history.size()*.275,0.,1.)
+		if absf(target_dusk-sun.dusk)>.002: sun.apply(move_toward(sun.dusk,target_dusk,dt*.078))
 		if vault_time>0:
 			vault_time=maxf(0.,vault_time-dt)
 			var k:=1.-vault_time/.74
@@ -251,6 +304,7 @@ func _physics_process(dt:float) -> void:
 		camera.global_transform=camera.global_transform.interpolate_with(desired,1.-exp(-dt*4.))
 		camera.fov=lerpf(camera.fov,46.,dt*4.)
 		hero.animate(dt,0.)
+	house.cell_door.position.x=move_toward(house.cell_door.position.x,-13.38 if state.has("cela") else -11.3,dt*2.9)
 	house.gate.position.x=move_toward(house.gate.position.x,4.23 if state.has("aberto") else 0.,dt*3.1)
 	if mode=="play":
 		truce=maxf(0.,truce-dt)
@@ -269,19 +323,28 @@ func _input(ev:InputEvent) -> void:
 	if testing and mode=="photo": return
 	if mode=="play":
 		if ev is InputEventMouseMotion: hero.look(ev.relative)
+		if ev is InputEventMouseButton:
+			if ev.button_index==MOUSE_BUTTON_RIGHT: hero.aiming=ev.pressed
+			if ev.button_index==MOUSE_BUTTON_LEFT and ev.pressed and hero.aiming: act()
 		if ev is InputEventKey and ev.pressed and not ev.echo:
 			match ev.physical_keycode:
 				KEY_E: if vault_time<=0: interact()
 				KEY_TAB: switch("journal")
-				KEY_ESCAPE:
-					ui.selection=["Continuar","Reiniciar missão","Sair"]
-					switch("pause")
+				KEY_ESCAPE: session.open("pause")
 		return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		var key:int=ev.physical_keycode
-		if mode!="fail" and (key==KEY_ESCAPE or (mode=="journal" and key==KEY_TAB)):
+		if mode=="ending":
+			if key in [KEY_SPACE,KEY_ESCAPE,KEY_ENTER]: session.open("result")
+			return
+		if key==KEY_ESCAPE or (mode=="journal" and key==KEY_TAB):
 			if mode=="dialogue": close_chat()
-			else: switch("play")
+			elif mode in ["pause","journal"]: switch("play")
+			elif mode=="settings": session.open(session.parent)
+			return
+		if mode=="journal": return
+		if mode=="settings" and key in [KEY_LEFT,KEY_RIGHT]:
+			session.choose(ui.focus,-1 if key==KEY_LEFT else 1)
 			return
 		var n:int=chat.options.size() if mode=="dialogue" else ui.selection.size()
 		if n==0: return
@@ -335,8 +398,57 @@ func damage(amount:int) -> void:
 	state.hp=maxi(0,state.hp-amount)
 	tip("Ferido    /    %d%%"%state.hp,1.)
 	if state.hp<=0:
-		ui.selection=["Reiniciar missão","Sair"]
-		switch("fail")
+		session.open("fail")
 
-func rescue_path(_npc:NPC,_distance:float,_dt:float) -> void:
-	pass
+func rescue_path(npc:NPC,distance:float,dt:float) -> void:
+	if distance>10. or npc.stuck>2.2 or (npc.agent.is_navigation_finished() and distance>3.):
+		recovery+=dt
+	else: recovery=0.
+	if recovery>3.2 and trail.size()>2:
+		npc.position=trail[trail.size()-3]+Vector3.UP*.08
+		npc.velocity=Vector3.ZERO
+		npc.last_goal=Vector3.INF
+		npc.stuck=0.
+		recoveries+=1
+		recovery=0.
+		print("Rafael / reencontro ",recoveries)
+
+func act() -> void:
+	if action_timer>0 or vault_time>0: return
+	var best:NPC=null
+	var score:=3.05
+	for npc:NPC in actors.values():
+		if npc.dead or (npc.who!="augusto" and not npc.security): continue
+		var rel:=npc.position-hero.position
+		if rel.normalized().dot(-camera.basis.z)<.36 or rel.length()>2.3: continue
+		if npc.who=="augusto" and not state.has("dentro"): continue
+		if not can_see(hero.position+Vector3.UP*1.33,npc.position+Vector3.UP*1.33): continue
+		if rel.length()<score:
+			best=npc
+			score=rel.length()
+	if not best:
+		tip("Aproxime-se do alvo ou de um segurança",1.6)
+		return
+	hero.turn(best.position-hero.position,1.)
+	hero.gesture=.45
+	action_timer=.72
+	if best.who=="augusto":
+		state.apply("alvo")
+	else:
+		state.incidents+=1
+		state.set_once("aberto")
+		alarm(best)
+	eliminate(best)
+
+func eliminate(person:NPC) -> void:
+	person.dead=true
+	person.talking=false
+	person.brain=NPC.Mood.AFASTADO
+	person.suspicion=0.
+	hero.gesture=.45
+	for npc:NPC in actors.values():
+		if npc.dead or npc.who=="rafael": continue
+		var delta:=person.position-npc.position
+		if delta.length()<6. and -npc.basis.z.dot(delta.normalized())>.18 and can_see(npc.position+Vector3.UP*1.48,person.position+Vector3.UP*1.3):
+			alarm(npc)
+			break

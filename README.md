@@ -15,3 +15,6 @@ WASD para andar, mouse para girar, Shift para correr, C ou Ctrl para agachar, E 
 
 ![Guarita](screenshots/fala.png)
 ![Salão](screenshots/sala.png)
+
+## Operação completa
+Já é possível cumprir os três objetivos em qualquer ordem e sair com Rafael. Esc permite salvar e abrir configurações. Acompanhe o informante no HUD. O jogo mantém um ponto automático e uma cópia anterior.

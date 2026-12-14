@@ -27,6 +27,7 @@ var danger:=0.
 var warning:=""
 var selection:Array=[]
 var overhead:Dictionary={}
+var saved_until:=0.
 var time_label:=""
 
 func setup(g:Node) -> void:
@@ -51,6 +52,7 @@ func mid(y:float,s:String,pt:int=18,col:Color=PAPER,face:Font=null) -> void:
 	text(0,y,s,pt,col,face,w,HORIZONTAL_ALIGNMENT_CENTER)
 
 func panel(x:float,y:float,dx:float,dy:float,color:Color=INK) -> void:
+	if color==INK and game.session.options.contrast: color=Color.BLACK
 	draw_rect(Rect2(x,y,dx,dy),color)
 
 func centered_bar(y:float,s:String,col:Color=PAPER) -> void:
@@ -83,6 +85,7 @@ func _draw() -> void:
 		_: menus()
 
 func bubbles() -> void:
+	if not game.session.options.sub and game.mode=="play": return
 	for id:String in overhead:
 		var npc:Node3D=game.actors[id]
 		var p:=npc.global_position+Vector3.UP*1.96
@@ -128,6 +131,7 @@ func hud() -> void:
 	if tip!="": centered_bar(164,tip,GOLD)
 	if prompt!="": centered_bar(h-146,"[ E ]     "+prompt)
 	if subtitle!="": centered_bar(h-89,speaker+"    /    "+subtitle)
+	if state.time<saved_until: text(w-245,93,"✓   Progresso salvo",16,GOLD,bold)
 	if state.hp<100:
 		panel(33,h-79,202,9,INK)
 		panel(34,h-78,2*state.hp,7,RED)
@@ -184,6 +188,57 @@ func journal() -> void:
 	if i==0: text(x+413,y+211,"Observe a casa e converse com quem está por perto.",17,DIM)
 
 func menus() -> void:
+	var x:=maxf(60.,center-554)
+	var top:=h*.5-300
+	match game.mode:
+		"ending":
+			panel(0,0,w,69,Color.BLACK)
+			panel(0,h-69,w,69,Color.BLACK)
+			if game.session.ending<3.2: mid(h-29,"Rafael   /   Você sempre trabalha desse jeito?")
+			else: mid(h-29,"Você   /   "+("Hoje foi até tranquilo. Só esqueci de cobrar a entrega." if state.has("entregue") else "O importante é que você está aqui."))
+			panel(0,0,w,h,Color(0,0,0,clampf(game.session.ending-6.,0.,1.)))
+			return
+		"menu":
+			var left:=Color(.015,.026,.04,.97)
+			var right:=Color(.015,.026,.04,0.)
+			draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(w*.75,0),Vector2(w*.75,h),Vector2(0,h)]),PackedColorArray([left,right,right,left]))
+			panel(x,top+19,44,3,GOLD)
+			text(x+62,top+26,"S E R R A   D A S   A N T A S      /      B R",14,GOLD,bold)
+			text(x-6,top+211,"ÁLIBI",155,PAPER,narrow)
+			text(x+3,top+257,"OPERAÇÃO   01      /      CASA DE VIDRO",19,GOLD,bold)
+			text(x+3,top+304,"Todo mundo tem algo a esconder.",19,DIM)
+			for i in selection.size(): option(i,x,top+376+i*48,348,selection[i])
+			text(x,h-31,"↑ ↓    Navegar      /      Enter    Selecionar",15,DIM)
+			text(x+382,top+425,game.session.notice,17,GOLD)
+			return
+		"settings":
+			shade()
+			x=center-312
+			panel(x-40,top-16,704,636)
+			text(x,top+42,"CONFIGURAÇÕES",42,PAPER,narrow)
+			text(x,top+76,"←  →    Ajustar valor       /       Esc    Voltar",16,GOLD)
+			for i in selection.size(): option(i,x,top+107+i*44,624,selection[i])
+			return
+		"result":
+			shade()
+			panel(x,top+14,1108,574,INK)
+			panel(x,top+14,1108,4,GOLD)
+			text(x+47,top+75,"OPERAÇÃO CONCLUÍDA     /     CASA DE VIDRO",19,GOLD,bold)
+			text(x+43,top+177,state.rank_title().to_upper(),86,PAPER,narrow)
+			text(x+48,top+222,"3 / 3     •     Rafael extraído     •     Arquivos enviados     •     Ferraz eliminado",20,PAPER,bold)
+			var discovered:=0
+			for key in ["favor","reuniao","ordem","celia","voo","varanda","catalogo","caderno"]:
+				discovered+=int(state.has(key))
+			var values:=[["Acesso",state.route],["Tempo","%02d:%02d"%[int(state.time)/60,int(state.time)%60]],["Alertas",str(state.alarms)],["Conversas",str(state.talks)],["Oportunidades",str(discovered)],["Seguranças afastados",str(state.incidents)]]
+			for i in values.size():
+				var xx:=x+48+(i%3)*345
+				var yy:=top+282+floorf(i/3.)*79
+				text(xx,yy,values[i][0].to_upper(),14,DIM,bold)
+				text(xx,yy+32,values[i][1],24,PAPER,bold)
+			for i in selection.size(): option(i,x+47+i*391,top+486,368,selection[i])
+			return
 	shade()
-	mid(200,"MISSÃO INTERROMPIDA" if game.mode=="fail" else "ÁLIBI",90,PAPER,narrow)
-	for i in selection.size(): option(i,center-228,284+i*46,456,selection[i])
+	mid(top+114,"MISSÃO INTERROMPIDA" if game.mode=="fail" else "PAUSA",56,PAPER,narrow)
+	mid(top+158,"OPERAÇÃO   /   CASA DE VIDRO",16,GOLD,bold)
+	for i in selection.size(): option(i,center-228,top+217+i*46,456,selection[i])
+	mid(top+561,game.session.notice,17,GOLD)

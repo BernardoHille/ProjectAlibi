@@ -119,6 +119,8 @@ func landscape() -> void:
 	car(Vector3(-12,0,21.08),true,"eee8d9")
 	car(Vector3(6,0,30.96),false,"343848")
 	item("van",Vector3(-13.72,1,21.94),"Pegar uniforme e pizza")
+	car(Vector3(15.7,0,21.19),false,"432837")
+	item("ordem",Vector3(13.18,1.,21.31),"Vestir uniforme de manutenção")
 	item("carro",Vector3(5.7,1.,30.),"Sair da serra")
 
 func broadleaf(p:Vector3,h:float,bloom:bool=false) -> void:
