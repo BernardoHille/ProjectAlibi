@@ -110,6 +110,7 @@ func landscape() -> void:
 	part.finish()
 	var body:=StaticBody3D.new()
 	gate.add_child(body)
+	body.collision_layer=4
 	gate_hit=CollisionShape3D.new()
 	gate_hit.shape=BoxShape3D.new()
 	gate_hit.shape.size=Vector3(3.85,2.24,.18)

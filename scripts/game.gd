@@ -3,6 +3,8 @@ const Thouse=preload("house.gd")
 const Tlighting=preload("lighting.gd")
 const Tplayer=preload("player.gd")
 const Actor=preload("actor.gd")
+const NPC=preload("npc.gd")
+const Routes=preload("res://data/routes.gd")
 const State=preload("mission.gd")
 const Book=preload("res://data/dialogues.gd")
 const Dialogue=preload("dialogue.gd")
@@ -25,6 +27,10 @@ var gate_index:=0
 var gate_time:=0.
 var ambient_id:=""
 var current_zone:="Estrada"
+var challenge_id:=""
+var truce:=0.
+var action_timer:=0.
+var nav:=preload("nav.gd").new()
 var last_pose:Transform3D
 var subtitle_end:=0.
 var vault_time:=0.
@@ -42,12 +48,16 @@ func _ready() -> void:
 	ctrl.physical_keycode=KEY_CTRL
 	InputMap.action_add_event("baixo",ctrl)
 	house.build()
+	add_child(nav)
+	nav.generate(house)
 	sun.setup(house)
 	hero.start(camera)
 	spawn("beto","guarda",Vector3(-1.87,0,19.29),-2.72,"965b3b",1.04)
 	spawn("nilo","guarda",Vector3(-3.95,0,20.4),-1.79,"d0976d",.969)
 	spawn("juninho","entrega",Vector3(-10.41,0,22.39),-2.56,"bd794d",.965)
 	spawn("celia","cozinha",Vector3(9.3,0,1.26),2.93,"b98061",.941)
+	spawn("ivo","guarda",Vector3(3.69,0,14.52),.46,"a36446",1.03)
+	spawn("lia","visita",Vector3(-8.4,0,-4.71),.51,"d8a17e",.942)
 	chat.state=state
 	state.changed.connect(on_event)
 	var layer:=CanvasLayer.new()
@@ -61,11 +71,12 @@ func _ready() -> void:
 	else: switch("play")
 
 func spawn(id:String,style:String,p:Vector3,a:float,tint:String,height:float) -> void:
-	var npc:=Actor.new()
+	var npc:=NPC.new()
 	add_child(npc)
 	npc.setup(id,style,tint,height)
 	npc.position=p
 	npc.rotation.y=a
+	npc.plan(Routes.ROUTES.get(id,[]))
 	actors[id]=npc
 
 func switch(next:String) -> void:
@@ -131,6 +142,7 @@ func converse(id:String,override:String="") -> void:
 
 func close_chat() -> void:
 	if mode!="dialogue": return
+	if challenge_id!="": resolve("recuar")
 	actors[chat.speaker].talking=false
 	state.talks+=1
 	camera.global_transform=last_pose
@@ -141,10 +153,14 @@ func close_chat() -> void:
 func decide(i:int) -> void:
 	if mode=="dialogue":
 		var effect:=chat.choose(i)
+		if effect in ["passar","recuar","insistir"]: resolve(effect)
 		if effect=="invalido": tip("Termine a entrega primeiro.")
 		if chat.node.is_empty(): close_chat()
 		ui.focus=0
 		ui.queue_redraw()
+	elif mode=="fail":
+		if i==0: get_tree().reload_current_scene()
+		else: get_tree().quit()
 	elif mode=="pause":
 		match i:
 			0: switch("play")
@@ -154,6 +170,9 @@ func decide(i:int) -> void:
 func interact() -> void:
 	if nearby=="": return
 	if actors.has(nearby):
+		if state.alert>0 and actors[nearby].security:
+			tip("Agora não dá para conversar.")
+			return
 		converse(nearby)
 		return
 	match nearby:
@@ -233,7 +252,17 @@ func _physics_process(dt:float) -> void:
 		camera.fov=lerpf(camera.fov,46.,dt*4.)
 		hero.animate(dt,0.)
 	house.gate.position.x=move_toward(house.gate.position.x,4.23 if state.has("aberto") else 0.,dt*3.1)
-	for npc:Actor in actors.values(): npc.animate(dt,0.)
+	if mode=="play":
+		truce=maxf(0.,truce-dt)
+		state.alert=maxf(0.,state.alert-dt)
+		ui.danger=0.
+		ui.warning="Alerta    /    %ds"%ceili(state.alert) if state.alert>0 else ("Recue    /    %ds"%ceili(truce) if truce>0 and state.access(current_zone)>0 else "")
+	for npc:NPC in actors.values():
+		if mode=="photo": npc.animate(dt,0.)
+		else:
+			npc.tick(self,dt)
+			if npc.security and not npc.dead:
+				ui.danger=maxf(ui.danger,npc.suspicion)
 	ui.queue_redraw()
 
 func _input(ev:InputEvent) -> void:
@@ -250,7 +279,7 @@ func _input(ev:InputEvent) -> void:
 		return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		var key:int=ev.physical_keycode
-		if key==KEY_ESCAPE or (mode=="journal" and key==KEY_TAB):
+		if mode!="fail" and (key==KEY_ESCAPE or (mode=="journal" and key==KEY_TAB)):
 			if mode=="dialogue": close_chat()
 			else: switch("play")
 			return
@@ -267,3 +296,47 @@ func _input(ev:InputEvent) -> void:
 				if ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT: decide(i)
 				break
 	ui.queue_redraw()
+
+func challenge(id:String) -> void:
+	if challenge_id!="" or truce>0: return
+	challenge_id=id
+	actors[id].brain=NPC.Mood.ABORDAGEM
+	converse(id,"fora" if state.warnings.get(id,0)>0 else "aborda")
+
+func resolve(effect:String) -> void:
+	if challenge_id=="": return
+	var npc:NPC=actors[challenge_id]
+	npc.suspicion=0.
+	npc.grace=13.
+	npc.brain=NPC.Mood.ROTINA
+	match effect:
+		"passar":
+			state.cleared[current_zone]=state.time+48.
+			tip("Passagem concedida    /    "+current_zone)
+		"recuar":
+			state.warnings[challenge_id]=state.warnings.get(challenge_id,0)+1
+			if state.warnings[challenge_id]>1: alarm(npc)
+			else:
+				truce=11.
+				tip("Advertência    /    Volte para uma área permitida")
+		"insistir": alarm(npc)
+	challenge_id=""
+
+func alarm(witness:NPC) -> void:
+	if state.alert<=0: state.alarms+=1
+	state.alert=17.
+	truce=0.
+	if witness and witness.security and not witness.dead:
+		witness.brain=NPC.Mood.CONFRONTO
+		witness.last_seen=hero.position
+	tip("Identidade comprometida    /    Afaste-se")
+
+func damage(amount:int) -> void:
+	state.hp=maxi(0,state.hp-amount)
+	tip("Ferido    /    %d%%"%state.hp,1.)
+	if state.hp<=0:
+		ui.selection=["Reiniciar missão","Sair"]
+		switch("fail")
+
+func rescue_path(_npc:NPC,_distance:float,_dt:float) -> void:
+	pass

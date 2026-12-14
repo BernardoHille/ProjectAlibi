@@ -51,6 +51,9 @@ const NODES := {
 	["Não vou atrapalhar.","",""]]],
 "adega":["Na esquerda do hall, descendo. Ouvi um rapaz tossir lá embaixo. Fui ver e o Marcelo me mandou subir. Em vinte anos ele nunca fez isso.",[["Vou dar uma olhada.","",""]]],
 "cozinha":["Chegou a janta dos meninos? Deixa na bancada ali ao lado da cafeteira. Tem gente aqui que pula almoço e ainda reclama de fome.",[["Já deixo.","",""]]],
+"ivo":["Minha filha pediu pra eu gravar o jogo. Bem hoje a TV da copa resolveu sair do ar.",[["Torcer pelo rádio dá mais sorte.","",""]]],
+"lia":["O Ferraz jurou que hoje ia ser um jantar entre amigos. Já contei três discursos e nem serviram a entrada.",[["Onde ele está?","varanda","brinde"],["Bom jantar.","",""]]],
+"brinde":["Ele fica nessa dança entre a sala e a varanda. Toda hora sai pra atender o telefone.",[["Obrigado.","",""]]],
 "aborda":["Ô, amigo. O que está fazendo aqui?",[
 	["O Beto pediu que eu procurasse a Célia.","passar","segue","beto_ok"],
 	["Vim registrar o brinde do Instituto.","passar","segue","foto_ok"],

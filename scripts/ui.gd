@@ -185,5 +185,5 @@ func journal() -> void:
 
 func menus() -> void:
 	shade()
-	mid(200,"ÁLIBI",90,PAPER,narrow)
+	mid(200,"MISSÃO INTERROMPIDA" if game.mode=="fail" else "ÁLIBI",90,PAPER,narrow)
 	for i in selection.size(): option(i,center-228,284+i*46,456,selection[i])
