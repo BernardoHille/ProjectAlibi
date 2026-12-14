@@ -1,4 +1,4 @@
-extends "interiors.gd"
+extends "garden.gd"
 
 var box_on_counter:Node3D
 
@@ -60,6 +60,7 @@ func build() -> void:
 	upstairs()
 	reserve()
 	office()
+	garden()
 	finish()
 
 func shell() -> void:

@@ -1,6 +1,6 @@
 extends RefCounted
 # Each choice holds its line, one whitelisted effect, next node and optional fact.
-const PEOPLE := {"beto":"Beto","nilo":"Nilo","juninho":"Juninho","celia":"Dona Célia","lucas":"Lucas","augusto":"Augusto Ferraz","rafael":"Rafael","marcelo":"Marcelo","lia":"Lia","tomas":"Tomás","ivo":"Ivo","vera":"Vera","rui":"Rui","dora":"Dora","mauro":"Mauro"}
+const PEOPLE := {"beto":"Beto","nilo":"Nilo","juninho":"Juninho","celia":"Dona Célia","lucas":"Lucas","augusto":"Augusto Ferraz","rafael":"Rafael","marcelo":"Marcelo","lia":"Lia","tomas":"Tomás","ivo":"Ivo","vera":"Vera","rui":"Rui","dora":"Dora","mauro":"Mauro","davi":"Davi","irene":"Irene","amanda":"Amanda","pedro":"Pedro","jair":"Jair"}
 const PHONE := [
 	["Contato","É essa propriedade. Rafael está aí dentro. Ferraz vai sair do país hoje."],
 	["Você","E as provas?"],
@@ -67,7 +67,7 @@ const NODES := {
 	["As escolas no livro de 1999 não existem.","","confronto","provas"],["Rafael me mandou.","","confronto","resgate"],
 	["Quero encerrar isso, Ferraz.","","duelo"],["Engano seu. Boa noite.","",""]]],
 "viagem":["O Lucas fala demais. A gente se mata pra dar emprego e não pode nem tirar férias em paz.",[["É só uma viagem?","","negocios"],["Boa viagem.","",""]]],
-"negocios":["A primeira escola foi em 99. Tem até uma fotografia no escritório. A serra inteira veio cortar a fita.",[["Gostaria de ver essa fotografia.","catalogo","visita"],["E as outras?","","confronto"],["Aproveite a festa.","",""]]],
+"negocios":["A primeira escola foi em 99. Tem até uma fotografia no escritório. A serra inteira veio cortar a fita.",[["Gostaria de ver essa fotografia.","visita_autorizada","visita"],["E as outras?","","confronto"],["Aproveite a festa.","",""]]],
 "visita":["Suba pela galeria, vire à esquerda. Se o Marcelo implicar, diga que a casa ainda é minha.",[["Obrigado.","",""]]],
 "confronto":["Você não imagina quantas pessoas assinaram aquelas folhas. Se eu cair, não caio sozinho.",[["É pra isso que estou aqui.","","duelo"],["A conversa acaba aqui.","",""]]],
 "duelo":["Espera. Quanto te ofereceram? Eu cubro.",[["[Ação] Eliminar Augusto Ferraz.","alvo",""],["Ainda não terminamos.","",""]]],
@@ -80,12 +80,31 @@ const NODES := {
 "voo":["Até o aeroporto. E faz um favor, não comenta com a dona Célia. Ele nem se despediu do pessoal.",[["Fica entre nós.","",""]]],
 "ajuda":["A iluminação da piscina pifou de novo. A equipe me deixou uma ordem de serviço e um uniforme no porta-malas.",[["Deixa que eu resolvo.","",""]]],
 "rui":["Devolvi minha taça cheia. Já perdi a conta dos brindes.",[["Saúde.","",""]]],
-"vera":["Rafael? Ele nunca faltava a um jantar desses. Pergunte pra Célia.",[["Vou procurar por ela.","",""]]],
+"vera":["O Instituto adora mostrar o corte da fita. Nunca mostra a escola depois que chove.",[
+	["A senhora dava aula lá?","escola","escola"],["Procuro o Rafael.","","ausente"],["Com licença.","",""]]],
+"ausente":["Rafael? Ele nunca faltava a um jantar desses. Pergunte pra Célia, na cozinha.",[["Obrigado.","",""]]],
+"escola":["Dei aula até o teto ceder. O Augusto guarda as fotos da nossa turma num álbum na suíte. Se alguém mostrasse isso pra Amanda, aquela moça do jornal...",[["Vou ver o que posso fazer.","",""]]],
+"amanda":["Amanda, da Voz da Serra. Posso anotar o seu nome pra legenda?",[
+	["Aqui está a foto da turma. Confira a data.","publicado","denuncia","foto_turma"],
+	["O que aconteceu com a escola?","escola","reportagem"],
+	["Hoje eu prefiro ficar fora da foto.","",""]]],
+"reportagem":["A mesma reforma foi paga quatro vezes. Uma fotografia da turma resolve a dúvida sobre o ano. A Vera diz que o álbum está na suíte do andar de cima.",[["Se eu achar, volto aqui.","",""]]],
+"denuncia":["As telhas já tinham caído em 98. O que foi que ele inaugurou em 99? Isso vai pra primeira página, mesmo que ele não queira.",[["Deixe o nome da Vera fora disso.","",""]]],
+"publicado":["A redação confirmou a capa. E o nome da Vera não aparece em lugar nenhum.",[["Ótimo trabalho.","",""]]],
+"davi":["Pede malpassada, devolve pra passar mais, depois diz que passou do ponto. Adivinha quem?",[["O dono da casa?","varanda","brinde"],["Boa noite.","",""]]],
+"irene":["Levaram o vinho e esqueceram o livro de safras. O de 99 o patrão esconde no escritório.",[["Ele gosta dessa safra?","caderno","livro"],["Entendi.","",""]]],
+"livro":["Desse livro, sim. Nunca vi garrafa de vinho com recorte de jornal.",[["Interessante.","",""]]],
+"jair":["A festa é de dia e a piscina precisa ficar acesa de noite. Vai entender.",[["Quem cuida disso?","","piscina"],["Bom trabalho.","",""]]],
+"piscina":["O Lucas deixou o pedido na estrada. O painel fica na lateral da cozinha, entre a garagem e a piscina.",[["Obrigado.","",""]]],
+"pedro":["O doutor Ferraz não viaja leve. Já são quatro malas.",[["Vai pra onde?","voo","destino"],["Boa sorte com a quinta.","",""]]],
+"destino":["Quem sabe é o Lucas. Só me mandou deixar o carro pronto pra ir ao aeroporto.",[["Obrigado.","",""]]],
 "tomas":["Minha mãe estudou naquela primeira escola. Hoje só tem mato no terreno.",[["O que houve?","reuniao","obras"],["Com licença.","",""]]],
 "obras":["O Instituto anuncia reforma todo ano. A última vez que eu vi pedreiro lá foi no século passado.",[["Estranho.","",""]]],
 "dora":["Se o patrão perguntar, a sobremesa estava na geladeira quando saí.",[["Vou guardar o segredo.","",""]]],
 "mauro":["Quem ganha na rodada de domingo? O pessoal da portaria apostou um jantar.",[["Pelo visto, uma pizza.","",""]]],
 "aborda":["Ô, amigo. O que está fazendo aqui?",[
+	["Ferraz me convidou para ver a foto de 99.","passar","segue","patrao_ok"],
+	["A luz da piscina está por minha conta.","passar","segue","piscina_ok"],
 	["O Beto pediu que eu procurasse a Célia.","passar","segue","beto_ok"],
 	["Vim registrar o brinde do Instituto.","passar","segue","foto_ok"],
 	["A Célia me pediu um vinho.","passar","segue","vinho_ok"],

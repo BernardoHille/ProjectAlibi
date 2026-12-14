@@ -24,7 +24,9 @@ var down := 0.
 var gesture := 0.
 var carrying := false
 var parcel:Node3D
-var moving := false
+var batches:Array[MeshInstance3D]=[]
+var parts:Array[MeshInstance3D]=[]
+var trim_nodes:Array[Node3D]=[]
 var talking := false
 var dead := false
 var pace := 0.0
@@ -80,6 +82,10 @@ func setup(id:String,style:String,skin:String="bd8568",height:float=1.) -> void:
 	logo.rotation.x=-PI/2
 	kit.finish()
 	parcel.visible=false
+	for m:MeshInstance3D in rig.find_children("*","MeshInstance3D",true,false):
+		if not parcel.is_ancestor_of(m):
+			parts.append(m)
+			m.hide()
 	dress(style)
 	phase=hash(id)%31
 
@@ -90,24 +96,103 @@ func dress(style:String) -> void:
 	for k in ["coat","pants","lapel","shirt","hair","trim"]:
 		colors[k]=LOOKS[style][i]
 		i+=1
-	var palette:Dictionary={}
-	for key:String in colors:
-		var m:=StandardMaterial3D.new()
-		m.albedo_color=Color(colors[key])
-		if key in ["coat","pants","lapel"]:
-			m.albedo_texture=preload("res://assets/linho.png")
-			m.uv1_triplanar=true
-			m.uv1_scale=Vector3.ONE*1.5
-			m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-		m.roughness=.79
-		palette[key]=m
-	for mesh:MeshInstance3D in rig.find_children("*","MeshInstance3D",true,false):
-		if parcel.is_ancestor_of(mesh): continue
+	for batch in batches: batch.queue_free()
+	batches.clear()
+	for extra in trim_nodes: extra.queue_free()
+	trim_nodes.clear()
+	match who:
+		"amanda": colors.coat="847933"; colors.hair="19151c"; colors.trim="fff0a2"
+		"davi": colors.hair="42281e"; colors.coat="c2b590"
+		"pedro": colors.coat="2a4c6b"; colors.pants="46464c"
+		"irene": colors.coat="87b8a9"; colors.hair="3b271b"
+		"nilo": colors.coat="41505b"; colors.hair="503632"
+		"dora": colors.coat="d7ae89"; colors.hair="261e18"
+		"vera": colors.coat="16615c"; colors.hair="7d3d28"
+		"rui": colors.coat="a77e58"; colors.hair="635d54"
+		"tomas": colors.coat="354439"
+		"mauro": colors.coat="363743"
+		"Agente": colors.hair="18151d"
+	# One vertex-coloured draw per articulated joint instead of one per detail.
+	var grouped:Dictionary={}
+	for mesh in parts:
+		var joint:=mesh.get_parent()
 		var key:=mesh.mesh.surface_get_material(0).resource_name
-		mesh.material_override=palette.get(key)
-		if mesh.name in ["Visor","Brim"]: mesh.visible=style in ["guarda","entrega","apoio"]
-		if mesh.name=="Bun": mesh.visible=style in ["cozinha","visita"]
-		if mesh.name.begins_with("epaulette"): mesh.visible=style in ["guarda","chefe"]
+		if mesh.name in ["Visor","Brim"] and style not in ["guarda","entrega","apoio"]: continue
+		if mesh.name=="Bun" and style not in ["cozinha","visita"]: continue
+		if mesh.name.begins_with("epaulette") and style not in ["guarda","chefe"]: continue
+		if mesh.name=="seam" and style=="preso": continue
+		if not grouped.has(joint):
+			var surface:=SurfaceTool.new()
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			grouped[joint]=surface
+		var st:SurfaceTool=grouped[joint]
+		var data:=mesh.mesh.surface_get_arrays(0)
+		var vertices:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+		var normals:PackedVector3Array=data[Mesh.ARRAY_NORMAL]
+		var indices:PackedInt32Array=data[Mesh.ARRAY_INDEX]
+		var base:=Color(colors[key])
+		st.set_color(base)
+		for ix in (indices.size() if not indices.is_empty() else vertices.size()):
+			var j:=indices[ix] if not indices.is_empty() else ix
+			var p:=mesh.transform*vertices[j]
+			var n:=mesh.basis*normals[j]
+			st.set_normal(n)
+			if key in ["coat","lapel","pants"]: st.set_uv(Vector2(p.x+p.z,p.y)*1.6)
+			else: st.set_uv(Vector2(.5,.5))
+			st.add_vertex(p)
+	var m:=StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo=true
+	m.albedo_texture=preload("res://assets/linho.png")
+	m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	m.roughness=.81
+	for joint:Node3D in grouped:
+		var node:=MeshInstance3D.new()
+		joint.add_child(node)
+		node.mesh=grouped[joint].commit()
+		node.material_override=m
+		batches.append(node)
+	details(style,colors)
+
+func details(style:String,colors:Dictionary) -> void:
+	var kit=preload("fabric.gd").new()
+	var head=preload("fabric.gd").new()
+	joints.Chest.add_child(kit)
+	joints.Head.add_child(head)
+	trim_nodes.append(kit)
+	trim_nodes.append(head)
+	if style=="guarda" or style=="chefe":
+		kit.box(Vector3(.115,.278,-.126),Vector3(.055,.071,.009),"b78a43")
+		kit.box(Vector3(-.115,.285,-.126),Vector3(.081,.021,.012),"ded5b4")
+		kit.box(Vector3(0,.284,.13),Vector3(.256,.08,.023),"171d2c")
+		kit.sign_at(Vector3(0,.286,.143),"SEGURANÇA",.00058)
+		head.box(Vector3(0,.18,-.121),Vector3(.04,.039,.009),"e6a76c")
+	if style=="entrega":
+		kit.box(Vector3(0,.27,.127),Vector3(.248,.139,.031),"98211a")
+		kit.sign_at(Vector3(0,.289,.145),"NONO",.00119)
+		kit.sign_at(Vector3(0,.24,.145),"P I Z Z A R I A",.000366)
+		head.sign_at(Vector3(0,.18,-.126),"N",.000728,PI)
+	if style=="cozinha":
+		kit.box(Vector3(0,.171,-.129),Vector3(.258,.327,.044),"c1c3ac","linho")
+		kit.box(Vector3(0,.059,-.151),Vector3(.183,.087,.017),"896743","linho")
+	if who in ["augusto","celia","marcelo","rui"]:
+		for s:int in [-1,1]:
+			head.box(Vector3(s*.04,.087,-.11),Vector3(.072,.04,.005),"af9069","glass")
+			head.box(Vector3(s*.04,.107,-.112),Vector3(.075,.005,.006),"4f3e34")
+			head.box(Vector3(s*.077,.089,-.109),Vector3(.005,.041,.006),"795634")
+			head.rod(Vector3(s*.077,.105,-.111),Vector3(s*.1,.088,.02),.003,.003,"463730",5)
+		head.box(Vector3(0,.096,-.114),Vector3(.022,.006,.006),"614633")
+	if who in ["beto","augusto","rafael","marcelo"]:
+		for s:int in [-1,1]:
+			head.box(Vector3(.021*s,.032,-.105),Vector3(.043,.01,.005),colors.hair)
+			head.rod(Vector3(.072*s,.046,-.063),Vector3(.033*s,-.009,-.079),.012,.019,colors.hair,5)
+		head.box(Vector3(0,-.006,-.091),Vector3(.077,.033,.019),colors.hair)
+	if who=="Agente" and style=="civil":
+		kit.rod(Vector3(.098,.402,.101),Vector3(.069,.464,.079),.012,.012,"644638")
+		kit.box(Vector3(0,.011,.135),Vector3(.06,.02,.007),"9e7441")
+	if who in ["rafael","juninho","dora"]: joints.Head.scale=Vector3(.975,.97,.99)
+	if who in ["beto","augusto","rui"]: joints.Chest.scale=Vector3(1.11,1.,1.12)
+	kit.finish()
+	head.finish()
 
 func animate(dt:float,speed:float,crouch:bool=false) -> void:
 	pace=speed

@@ -106,6 +106,7 @@ func upstairs() -> void:
 
 var cell_door:Node3D
 var ledger:Node3D
+var album:Node3D
 
 func reserve() -> void:
 	cell_door=preload("fabric.gd").new()
@@ -240,7 +241,10 @@ func office() -> void:
 	for x:float in [-13.74,-10.5,-7.51]:
 		lamp(Vector3(x,6.45,-8.36),"ffba62",1.57,3.16)
 		box(Vector3(x,7.08,-8.36),Vector3(.265,.07,.25),PALE,"light")
-	block(10.74,HIGH,-3.49,8.54,3.35,.21,"bcaa95","cimento")
+	block(12.35,HIGH,-3.49,5.27,3.35,.21,"bcaa95","cimento")
+	block(7.04,HIGH,-3.49,1.33,3.35,.21,"bcaa95","cimento")
+	block(8.71,HIGH+2.38,-3.49,2.03,.97,.21,"bcaa95","cimento")
+	sign_at(Vector3(8.69,6.51,-3.61),"SUÍTE",.0034,PI,DARK)
 	block(11.86,HIGH,.79,2.91,.49,3.44,"805a42","madeira")
 	block(11.86,HIGH+.49,.79,2.87,.216,3.41,"f4dfca","linho",false)
 	block(11.86,HIGH+.71,.34,2.94,.108,2.45,"3e5050","linho",false)
@@ -251,12 +255,17 @@ func office() -> void:
 		lamp(Vector3(11.86+2.1*s,4.94,2.12),"ffb469",1.43,3.1)
 		pot(Vector3(11.86+2.1*s,4.51,2.12),.28,.12,.091,DARK)
 		pot(Vector3(11.86+2.1*s,4.79,2.12),.29,.26,.18,PALE,9,"light")
+	album=preload("fabric.gd").new()
+	add_child(album)
+	album.box(Vector3(9.6,4.562,1.91),Vector3(.396,.088,.376),"bb6332")
+	album.sign_at(Vector3(9.6,4.612,1.91),"1998",.00214,0).rotation.x=-PI/2
+	album.finish()
+	item("album",Vector3(9.6,4.76,1.76),"Abrir álbum da família")
 	artwork(Vector3(11.86,5.74,-3.34),0,3.71)
-	for i in 6: block(7.33+i*1.28,HIGH,-4.087,1.251,3.29,.879,WOOD,"madeira")
+	for i in 4: block(10.38+i*1.28,HIGH,-4.087,1.251,3.29,.879,WOOD,"madeira")
 	artwork(Vector3(6.08,5.49,-2.87),-PI/2,2.92)
 	sign_at(Vector3(-6.08,5.35,-5.01),"FERRAZ",.0032,PI/2)
 	sign_at(Vector3(-6.08,5.12,-5.01),"ESCRITÓRIO",.002,PI/2)
 	artwork(Vector3(-12.02,1.9,4.755),PI,2.91)
 	shelf(-6.68,0,-3.2,3.61,-PI/2)
 	lamp(Vector3(-7.75,2.11,-3.2),"ff993a",1.38,3.24)
-

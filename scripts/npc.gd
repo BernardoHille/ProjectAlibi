@@ -92,6 +92,8 @@ func stride(goal:Vector3,speed:float,dt:float,radius:float=.42) -> bool:
 	return false
 
 func tick(g:Node,dt:float) -> void:
+	var lens:Vector3=g.camera.global_position
+	rig.visible=lens.distance_to(position+Vector3.UP*1.37)>.82
 	if dead:
 		if down<1.: animate(dt,0.)
 		return

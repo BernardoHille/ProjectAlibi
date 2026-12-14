@@ -13,6 +13,11 @@ const ZONES := ["Jardim","Serviço","Salão","Varanda","Galeria","Escritório","
 const NAMES := {"civil":"Civil","entrega":"Entregador","visita":"Convidado","apoio":"Manutenção","guarda":"Segurança"}
 const GOALS := {"resgate":"Libertar Rafael","provas":"Recuperar os arquivos","alvo":"Eliminar Augusto Ferraz"}
 const NOTES := {
+	"escola":"Vera e Amanda procuram o álbum na suíte do andar de cima.",
+	"foto_turma":"Levar a foto da turma de 1998 até Amanda, junto à piscina.",
+	"publicado":"Amanda confirmou a publicação da matéria. Vera está protegida.",
+	"luzes":"Iluminação da piscina restaurada. Acesso temporário à varanda.",
+	"visita_autorizada":"Ferraz me autorizou a ver a foto na galeria e no escritório.",
 	"pedido":"Beto pediu meia calabresa, meia frango com catupiry.",
 	"favor":"Juninho me empresta o uniforme e a caixa na van.",
 	"entrega":"A entrada de serviço fica à direita da porta principal.",

@@ -124,7 +124,7 @@ func run() -> void:
 		await walk(10.04,4.19,false)
 		await use_id("bancada")
 		verify(g.state.has("entregue"),"pizza entregue")
-	elif route in ["social","stairs"]:
+	elif route in ["social","stairs","jornal"]:
 		await walk(-4.15,22.)
 		await use_id("nilo")
 		await choose()
@@ -140,6 +140,7 @@ func run() -> void:
 		await wait_frames(60)
 		verify(g.hero.position.z<18,"ALT-02")
 	verify(g.state.has("dentro"),"property")
+	if route=="jornal": await press()
 	if route=="stairs":
 		await walk(0,4.23)
 		await walk(4.33,4.18,false)
@@ -262,3 +263,23 @@ func host() -> void:
 	await walk(-1.83,-7.18)
 	await walk(-1.83,3.67)
 	await walk(.05,4.15,false)
+
+func press() -> void:
+	await walk(0,4.12)
+	await walk(4.35,4.12,false)
+	await walk(4.35,-6.98)
+	await walk(8.68,-6.78)
+	await walk(8.68,.75)
+	await use_id("album")
+	await walk(8.68,-6.78)
+	await walk(4.35,-6.78)
+	await walk(4.35,4.1)
+	await walk(1.83,4.11)
+	await walk(1.82,-6.95)
+	await walk(.09,-7.61)
+	await walk(.08,-12.24)
+	await walk(1.68,-13.11,false)
+	await use_id("amanda")
+	await choose()
+	await choose()
+	verify(g.state.has("publicado"),"A escola de papel")

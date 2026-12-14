@@ -12,6 +12,8 @@ func run(g:Node) -> void:
 		"adega":[Vector3(-9.1,-3.8,-6.19),2.6,-.126],
 		"escritorio":[Vector3(-9.14,3.8,.04),.55,-.172],
 		"servico":[Vector3(11.49,0,4.1),.76,-.14],
+		"piscina":[Vector3(6.41,0,-11.33),-1.15,-.11],
+		"varanda":[Vector3(-4.7,0,-13.63),1.31,-.081],
 		"rosto":[Vector3(-10.,0,23.53),.47,-.06],
 	}
 	poses["fala"]=[Vector3(-.94,0,22.44),.56,-.139]
@@ -32,6 +34,8 @@ func run(g:Node) -> void:
 			g.camera.fov=47.
 			g.session.open("menu" if id=="menu" else "settings")
 		else: g.camera.fov=60.
+		if id in ["piscina","varanda"]: g.sun.apply(.91)
+		else: g.sun.apply(0.)
 		if id=="rosto":
 			g.camera.position=Vector3(-9.84,1.59,23.39)
 			g.camera.look_at(Vector3(-10.41,1.48,22.39))

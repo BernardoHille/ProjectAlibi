@@ -27,6 +27,8 @@ var danger:=0.
 var warning:=""
 var selection:Array=[]
 var overhead:Dictionary={}
+var page:=0
+var pages:=1
 var saved_until:=0.
 var time_label:=""
 
@@ -180,12 +182,22 @@ func journal() -> void:
 	text(x+41,y+558,"TAB    Voltar à operação",16,DIM)
 	panel(x+374,y+146,1,404,Color("363937"))
 	text(x+413,y+174,"ANOTAÇÕES",15,GOLD,bold)
-	i=0
+	var notes:Array[String]=[]
 	for id:String in state.flags:
-		if State.NOTES.has(id):
-			text(x+413,y+211+i*29,State.NOTES[id],16,PAPER,font,669)
-			i+=1
-	if i==0: text(x+413,y+211,"Observe a casa e converse com quem está por perto.",17,DIM)
+		if id=="foto_turma" and state.has("publicado"): continue
+		if id=="escola" and state.has("foto_turma"): continue
+		if id=="favor" and state.has("entregue"): continue
+		if id=="entrega" and state.has("entregue"): continue
+		if State.NOTES.has(id): notes.push_front(State.NOTES[id])
+	pages=maxi(1,ceili(notes.size()/10.))
+	page=clampi(page,0,pages-1)
+	for j in mini(10,notes.size()-page*10):
+		text(x+413,y+211+j*29,notes[j+page*10],16,PAPER,font,660)
+	if notes.is_empty(): text(x+413,y+211,"Observe a casa e converse com quem está por perto.",17,DIM)
+	if pages>1: text(x+413,y+510,"←  →    Página %d de %d"%[page+1,pages],14,GOLD)
+	text(x+413,y+556,"E   Interagir      C   Agachar      Botão direito + esquerdo   Ação próxima",15,DIM)
+	if state.has("publicado"): text(x+41,y+509,"✓   A escola de papel",16,GOLD,bold)
+	elif state.has("escola") or state.has("foto_turma"): text(x+41,y+509,"○   A escola de papel   /   opcional",16,GOLD)
 
 func menus() -> void:
 	var x:=maxf(60.,center-554)
@@ -194,7 +206,7 @@ func menus() -> void:
 		"ending":
 			panel(0,0,w,69,Color.BLACK)
 			panel(0,h-69,w,69,Color.BLACK)
-			if game.session.ending<3.2: mid(h-29,"Rafael   /   Você sempre trabalha desse jeito?")
+			if game.session.ending<3.2: mid(h-29,"Rafael   /   "+("A Amanda conseguiu publicar. A Vera vai poder voltar." if state.has("publicado") else "Você sempre trabalha desse jeito?"))
 			else: mid(h-29,"Você   /   "+("Hoje foi até tranquilo. Só esqueci de cobrar a entrega." if state.has("entregue") else "O importante é que você está aqui."))
 			panel(0,0,w,h,Color(0,0,0,clampf(game.session.ending-6.,0.,1.)))
 			return
@@ -225,9 +237,12 @@ func menus() -> void:
 			panel(x,top+14,1108,4,GOLD)
 			text(x+47,top+75,"OPERAÇÃO CONCLUÍDA     /     CASA DE VIDRO",19,GOLD,bold)
 			text(x+43,top+177,state.rank_title().to_upper(),86,PAPER,narrow)
+			if state.has("publicado"):
+				text(x+658,top+120,"A VOZ DA SERRA",15,GOLD,bold)
+				text(x+658,top+151,"A escola que só existiu no papel",21,PAPER,bold)
 			text(x+48,top+222,"3 / 3     •     Rafael extraído     •     Arquivos enviados     •     Ferraz eliminado",20,PAPER,bold)
 			var discovered:=0
-			for key in ["favor","reuniao","ordem","celia","voo","varanda","catalogo","caderno"]:
+			for key in ["favor","reuniao","ordem","celia","voo","varanda","catalogo","caderno","foto_turma"]:
 				discovered+=int(state.has(key))
 			var values:=[["Acesso",state.route],["Tempo","%02d:%02d"%[int(state.time)/60,int(state.time)%60]],["Alertas",str(state.alarms)],["Conversas",str(state.talks)],["Oportunidades",str(discovered)],["Seguranças afastados",str(state.incidents)]]
 			for i in values.size():

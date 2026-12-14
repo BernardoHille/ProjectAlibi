@@ -13,6 +13,8 @@ const Screen=preload("ui.gd")
 @onready var sun:Tlighting=$Entardecer
 @onready var hero:Tplayer=$Agente
 @onready var camera:Camera3D=$Camera3D
+var chatter:=preload("chatter.gd").new()
+var sound:=preload("audio.gd").new()
 var session:=preload("session.gd").new()
 var state:=State.new()
 var chat:=Dialogue.new()
@@ -48,6 +50,9 @@ func _ready() -> void:
 		k.physical_keycode=bindings[key]
 		if not InputMap.has_action(key): InputMap.add_action(key)
 		InputMap.action_add_event(key,k)
+		var logical:=InputEventKey.new()
+		logical.keycode=bindings[key]
+		InputMap.action_add_event(key,logical)
 	var ctrl:=InputEventKey.new()
 	ctrl.physical_keycode=KEY_CTRL
 	InputMap.action_add_event("baixo",ctrl)
@@ -71,16 +76,24 @@ func _ready() -> void:
 	spawn("vera","visita",Vector3(3.7,0,-11.68),1.54,"ab7055",.978)
 	spawn("dora","cozinha",Vector3(9.38,0,-1.49),-.39,"804833",.926)
 	spawn("tomas","civil",Vector3(-8.11,0,3.18),1.24,"c49372",1.008)
+	spawn("amanda","visita",Vector3(2.53,0,-13.68),-2.25,"9c5d3f",.962)
+	spawn("davi","cozinha",Vector3(-11.43,0,-14.7),2.41,"d5a37d",1.01)
+	spawn("irene","cozinha",Vector3(-13.32,-3.8,-7.86),-1.7,"a26045",.946)
+	spawn("jair","apoio",Vector3(20.48,0,-10.37),1.58,"e0a781",.973)
+	spawn("pedro","apoio",Vector3(18.85,0,6.73),2.08,"a46a47",1.04)
 	chat.state=state
 	state.changed.connect(on_event)
 	var layer:=CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(ui)
 	ui.setup(self)
+	add_child(sound)
+	sound.start(self)
 	if OS.has_feature("editor") and "--shots" in OS.get_cmdline_user_args():
 		testing=true
 		mode="photo"
-		await preload("res://tests/photos.gd").new().run(self)
+		var photos:RefCounted=load("res://tests/photos.gd").new()
+		await photos.run(self)
 	else: session.start(self)
 
 func spawn(id:String,style:String,p:Vector3,a:float,tint:String,height:float) -> void:
@@ -94,6 +107,8 @@ func spawn(id:String,style:String,p:Vector3,a:float,tint:String,height:float) ->
 
 func switch(next:String) -> void:
 	mode=next
+	ui.page=0
+	if next in ["journal","dialogue","pause"]: sound.play("papel")
 	ui.focus=0
 	ui.regions.clear()
 	hero.aiming=false
@@ -101,10 +116,13 @@ func switch(next:String) -> void:
 	ui.queue_redraw()
 
 func on_event(id:String) -> void:
-	if id in ["dentro","entregue","resgate","provas","alvo"]:
+	if id in ["cela","aberto"]: sound.play("porta")
+	elif id in State.GOALS or id in State.NOTES: sound.play("nota",-21.)
+	if id in ["dentro","entregue","resgate","provas","alvo","publicado","luzes"]:
 		session.pending=true
 		session.timer=.84
 	match id:
+		"publicado": tip("A escola de papel    /    Matéria confirmada")
 		"resgate":
 			state.set_once("aberto")
 			tip("Rafael libertado    /    Converse para mudar a ordem")
@@ -137,10 +155,11 @@ func select_target() -> void:
 		var person:=actors.has(id)
 		if person and actors[id].dead: continue
 		if id=="rafael" and not state.has("cela"): continue
+		if id=="album" and state.has("foto_turma"): continue
 		if id=="cela" and state.has("cela"): continue
 		if id=="provas" and state.has("provas"): continue
 		if id=="bancada" and not state.pizza(): continue
-		if id=="ordem" and not state.has("ordem"): continue
+		if id=="ordem" and (not state.has("ordem") or state.has("servico")): continue
 		if id=="van" and (state.has("caixa") or state.has("entregue")): continue
 		var pos:Vector3=actors[id].position+Vector3.UP*1.3 if person else house.points[id][0]
 		var rel:=pos-hero.position-Vector3.UP*1.21
@@ -157,6 +176,7 @@ func select_target() -> void:
 		if id=="van" and not state.has("favor"): ui.prompt="Examinar a van"
 
 func converse(id:String,override:String="") -> void:
+	chatter.reset(self)
 	var person:Actor=actors[id]
 	chat.begin(id,current_zone,override)
 	person.talking=true
@@ -200,6 +220,23 @@ func interact() -> void:
 			if state.apply("servico"):
 				hero.dress("apoio")
 				tip("Ordem de serviço    /    Iluminação da piscina")
+		"album":
+			state.apply("foto_turma")
+			house.album.visible=false
+			tip("Turma de 1998    /    Amanda está na varanda da piscina",4.)
+		"agenda":
+			state.apply("voo")
+			tip("Partida antecipada    /    Ferraz vai ao aeroporto depois do brinde")
+		"jornal":
+			state.apply("reuniao")
+			tip("A Voz da Serra    /    Instituto anuncia 4ª reforma de escola fechada",4.4)
+		"painel":
+			if state.has("servico"):
+				state.set_once("luzes")
+				state.cleared["Varanda"]=state.time+180.
+				house.status_light.hide()
+				tip("Piscina iluminada    /    Serviço registrado na varanda")
+			else: tip("Iluminação pendente    /    Falar com Lucas")
 		"bilhete":
 			state.apply("bilhete")
 			tip("Registro de turno    /    Rafael · Depósito 03 · sem visitas",4.)
@@ -244,9 +281,10 @@ func ambient(dt:float) -> void:
 	if state.time>tip_end: ui.tip=""
 	if state.time>subtitle_end: ui.subtitle=""
 	var near_gate:=hero.position.distance_to(actors.beto.position)<6.5 and hero.position.z>18.
-	if near_gate and not state.has("pedido") and not state.has("aberto"):
+	if near_gate and not state.has("pedido") and not state.has("aberto") and not actors.beto.dead and not actors.nilo.dead:
 		phone_index=Book.PHONE.size()
 		ui.subtitle=""
+		chatter.reset(self)
 		gate_time-=dt
 		if gate_time<=0:
 			if gate_index>=Book.GATE.size():
@@ -268,6 +306,7 @@ func ambient(dt:float) -> void:
 				phone_time=clampf(pair[1].length()*.055,2.15,4.65)
 				subtitle(pair[0],pair[1],phone_time)
 				phone_index+=1
+		if phone_index>=Book.PHONE.size() and ui.subtitle=="": chatter.tick(self,dt)
 	for id:String in ["beto","nilo"]:
 		actors[id].talking=ui.overhead.has(id)
 
@@ -293,6 +332,8 @@ func _physics_process(dt:float) -> void:
 		else:
 			hero.walk(dt)
 		hero.camera_tick(dt)
+		for l in house.pool_lights: l.visible=state.has("luzes") or sun.dusk>.54
+		house.water.set_shader_parameter("night",1. if state.has("luzes") else sun.dusk)
 		current_zone=state.zone(hero.position)
 		if hero.position.z<17.61 and vault_time<=0: state.enter()
 		ui.zone=current_zone
@@ -319,6 +360,10 @@ func _physics_process(dt:float) -> void:
 				ui.danger=maxf(ui.danger,npc.suspicion)
 	ui.queue_redraw()
 
+func key_value(ev:InputEventKey) -> int:
+	var key:int=ev.keycode if ev.keycode!=KEY_NONE else ev.physical_keycode
+	return KEY_ENTER if key==KEY_KP_ENTER else key
+
 func _input(ev:InputEvent) -> void:
 	if testing and mode=="photo": return
 	if mode=="play":
@@ -327,13 +372,13 @@ func _input(ev:InputEvent) -> void:
 			if ev.button_index==MOUSE_BUTTON_RIGHT: hero.aiming=ev.pressed
 			if ev.button_index==MOUSE_BUTTON_LEFT and ev.pressed and hero.aiming: act()
 		if ev is InputEventKey and ev.pressed and not ev.echo:
-			match ev.physical_keycode:
+			match key_value(ev):
 				KEY_E: if vault_time<=0: interact()
 				KEY_TAB: switch("journal")
 				KEY_ESCAPE: session.open("pause")
 		return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
-		var key:int=ev.physical_keycode
+		var key:int=key_value(ev)
 		if mode=="ending":
 			if key in [KEY_SPACE,KEY_ESCAPE,KEY_ENTER]: session.open("result")
 			return
@@ -342,7 +387,11 @@ func _input(ev:InputEvent) -> void:
 			elif mode in ["pause","journal"]: switch("play")
 			elif mode=="settings": session.open(session.parent)
 			return
-		if mode=="journal": return
+		if mode=="journal":
+			if key in [KEY_LEFT,KEY_RIGHT]:
+				ui.page=posmod(ui.page+(1 if key==KEY_RIGHT else -1),ui.pages)
+				ui.queue_redraw()
+			return
 		if mode=="settings" and key in [KEY_LEFT,KEY_RIGHT]:
 			session.choose(ui.focus,-1 if key==KEY_LEFT else 1)
 			return
@@ -395,6 +444,7 @@ func alarm(witness:NPC) -> void:
 	tip("Identidade comprometida    /    Afaste-se")
 
 func damage(amount:int) -> void:
+	sound.play("impacto")
 	state.hp=maxi(0,state.hp-amount)
 	tip("Ferido    /    %d%%"%state.hp,1.)
 	if state.hp<=0:
@@ -441,6 +491,7 @@ func act() -> void:
 	eliminate(best)
 
 func eliminate(person:NPC) -> void:
+	sound.play("impacto")
 	person.dead=true
 	person.talking=false
 	person.brain=NPC.Mood.AFASTADO

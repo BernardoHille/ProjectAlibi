@@ -1,12 +1,14 @@
 extends WorldEnvironment
 var sun:=DirectionalLight3D.new()
 var sky_mat:=ShaderMaterial.new()
+var world_water:ShaderMaterial
 var dusk:=0.
 var quality:=2
 var bulbs:Array[OmniLight3D]=[]
 
 func setup(world:Node) -> void:
 	bulbs=world.lights
+	world_water=world.water
 	environment=Environment.new()
 	var e:=environment
 	e.background_mode=Environment.BG_SKY
@@ -54,6 +56,7 @@ func preset(q:int) -> void:
 
 func apply(amount:float) -> void:
 	dusk=amount
+	world_water.set_shader_parameter("night",dusk)
 	var beam:=get_node_or_null("../Casa/Poente") as SpotLight3D
 	if beam: beam.light_energy=5.8*(1.-dusk)
 	sky_mat.set_shader_parameter("dusk",dusk)

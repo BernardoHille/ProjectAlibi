@@ -10,6 +10,8 @@ var place:=""
 
 func allowed(condition:String) -> bool:
 	match condition:
+		"patrao_ok": return state.has("visita_autorizada") and place in ["Galeria","Escritório"]
+		"piscina_ok": return state.role=="apoio" and place=="Varanda"
 		"sem_provas": return not state.has("provas")
 		"sem_caixa": return not state.has("caixa")
 		"beto_ok": return state.has("gorjeta") and place=="Salão"
@@ -24,6 +26,7 @@ func begin(who:String,zone:String,override:String="") -> void:
 	if who in ["beto","nilo"]:
 		if state.pizza() and not state.has("entrega"): id="pizza"
 		elif state.has("aberto"): id="liberado"
+	elif who=="amanda" and state.has("publicado"): id="publicado"
 	elif who=="rafael" and state.has("resgate"): id="solto"
 	elif who=="juninho" and state.has("favor"): id="kit"
 	elif who=="celia" and state.pizza(): id="cozinha"

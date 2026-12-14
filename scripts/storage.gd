@@ -62,6 +62,8 @@ func restore(g:Node,data:Dictionary) -> void:
 	g.house.cell_door.position.x=-13.38 if g.state.has("cela") else -11.3
 	g.house.gate.position.x=4.23 if g.state.has("aberto") else 0.
 	g.house.box_on_counter.visible=g.state.has("entregue")
+	g.house.album.visible=not g.state.has("foto_turma")
+	g.house.status_light.visible=not g.state.has("luzes")
 	g.house.ledger.visible=not g.state.has("provas")
 	g.switch("play")
 	g.tip("Ponto de controle restaurado")
