@@ -22,7 +22,7 @@ func garden() -> void:
 	for i in 3:
 		var x:float=8.64+i*3.8
 		for s:int in [-1,1]:
-			pool_lights.append(lamp(Vector3(x,.22,-14.1+s*1.94),"27e6eb",1.23,3.71))
+			pool_lights.append(lamp(Vector3(x,.22,-14.1+s*1.94),"49dbe3",.93,3.71))
 	for i in 2:
 		var z:float=-13.44-i*.552
 		rod(Vector3(18.74,0,z),Vector3(18.74,.69,z),.034,.034,"dfd8c4",7,"metal")
@@ -42,6 +42,7 @@ func garden() -> void:
 	pot(Vector3(4.98,2.39,-16.16),.49,1.86,.13,"bc572e",10,"linho")
 	pot(Vector3(4.98,2.28,-16.16),.12,1.86,1.86,"e6af58",10,"linho")
 	lamp(Vector3(5.11,1.84,-15.73),"ffb76d",1.65,4.9)
+	lamp(Vector3(4.86,2.56,-10.96),"9bc6ee",.93,5.83).light_specular=.24
 	# Poolside service cabinet.
 	block(17.27,0,-8.26,1.31,1.44,.51,"354b50","metal")
 	sign_at(Vector3(17.27,1.16,-8.002),"PISCINA",.00254)

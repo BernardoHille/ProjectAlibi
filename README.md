@@ -17,6 +17,7 @@ Jogo brasileiro de infiltração social em terceira pessoa. Descubra uma maneira
 |---|---|
 | WASD e mouse | Caminhar e girar a câmera |
 | Shift, C ou Ctrl | Correr ou andar agachado |
+| Q | Alternar o ombro da câmera |
 | E | Conversar, examinar, trocar de roupa, pedir que Rafael espere ou acompanhe |
 | Setas e Enter, números ou clique | Escolher uma resposta |
 | Tab e setas | Consultar o diário e virar páginas |

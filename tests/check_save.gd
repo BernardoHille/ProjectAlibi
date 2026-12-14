@@ -13,6 +13,11 @@ func run() -> Array:
 	g.testing=true
 	add_child(g)
 	for i in 20: await get_tree().physics_frame
+	# Set a known starting profile so rerunning this suite in the same process is safe.
+	g.session.options.quality=2
+	g.session.options.invert=false
+	g.session.options.volume=.8
+	g.session.apply()
 	var service:RefCounted=g.session.store
 	g.state.apply("favor")
 	g.state.apply("kit")

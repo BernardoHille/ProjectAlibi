@@ -39,6 +39,11 @@ func material(key:String) -> Material:
 		m.emission_enabled = true
 		m.emission = Color("ffbf75")
 		m.emission_energy_multiplier = 2.4
+	elif key in ["hardware","furnishing"]:
+		m.albedo_texture=preload("res://assets/figurino/detalhes.png")
+		m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		m.metallic=.21 if key=="hardware" else .012
+		m.roughness=.58 if key=="hardware" else .789
 	elif key == "metal":
 		m.metallic = 0.57
 		m.roughness = 0.32
@@ -181,3 +186,28 @@ func advert(p:Vector3,extent:Vector2,angle:float) -> MeshInstance3D:
 	decal.position=p
 	decal.rotation.y=angle
 	return decal
+
+enum Paint { GRILLE, FRIDGE, CABINET, BOOKS, CANE, LEATHER, RADIO, ALBUM, LINEN }
+
+## Small details on a shared atlas, batched like the building instead of separate decals.
+func inset(p:Vector3,w:float,h:float,tile:Paint,yaw:float=0.,pitch:float=0.,tint:String="ffffff",cut:Rect2=Rect2(0,0,1,1)) -> void:
+	var basis:=Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,pitch)
+	var a:=basis.x*w*.5
+	var b:=basis.y*h*.5
+	var mat:="hardware" if tile in [Paint.GRILLE,Paint.FRIDGE] else "furnishing"
+	var st:=surface(p,mat)
+	st.set_normal(basis.z)
+	st.set_color(Color(tint))
+	var corners:=[p-a+b,p+a+b,p+a-b,p-a-b]
+	var uv:=[Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]
+	var origin:=Vector2(tile%3,floorf(float(tile)/3.))
+	for i:int in [0,1,2,0,2,3]:
+		var local:Vector2=cut.position+uv[i]*cut.size
+		st.set_uv((origin+Vector2.ONE*.012+local*.976)/3.)
+		st.add_vertex(corners[i])
+
+func transistor(p:Vector3,yaw:float=0.) -> void:
+	var axis:=Basis(Vector3.UP,yaw)
+	box(p+Vector3.UP*.134,Vector3(.418,.268,.157),"804428","madeira",false,yaw)
+	inset(p+Vector3.UP*.134+axis.z*.081,.398,.254,Paint.RADIO,yaw)
+	rod(p+Vector3.UP*.267-axis.x*.142,p+Vector3.UP*.539-axis.x*.278,.008,.003,"d6d0aa",5,"metal")

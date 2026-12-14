@@ -39,7 +39,7 @@ var recovery:=0.
 var recoveries:=0
 var trail:Array[Vector3]=[]
 var nav:=preload("nav.gd").new()
-var last_pose:Transform3D
+var dialogue_camera:=preload("conversation_camera.gd").new()
 var subtitle_end:=0.
 var vault_time:=0.
 var vault_from:Vector3
@@ -188,7 +188,7 @@ func converse(id:String,override:String="") -> void:
 	person.talking=true
 	hero.turn(person.position-hero.position,1.)
 	person.turn(hero.position-person.position,1.)
-	last_pose=camera.global_transform
+	dialogue_camera.begin(self)
 	ui.overhead={id:""}
 	switch("dialogue")
 
@@ -197,7 +197,7 @@ func close_chat() -> void:
 	if challenge_id!="": resolve("recuar")
 	actors[chat.speaker].talking=false
 	state.talks+=1
-	camera.global_transform=last_pose
+	dialogue_camera.restore(self)
 	ui.overhead.clear()
 	chat.node=""
 	switch("play")
@@ -350,10 +350,7 @@ func _physics_process(dt:float) -> void:
 		ambient(dt)
 		select_target()
 	elif mode=="dialogue":
-		var focus:Vector3=actors[chat.speaker].position+Vector3.UP*1.22
-		var desired:=camera.global_transform.looking_at(focus)
-		camera.global_transform=camera.global_transform.interpolate_with(desired,1.-exp(-dt*4.))
-		camera.fov=lerpf(camera.fov,46.,dt*4.)
+		dialogue_camera.tick(self,dt)
 		hero.animate(dt,0.)
 	house.cell_door.position.x=move_toward(house.cell_door.position.x,-13.38 if state.has("cela") else -11.3,dt*2.9)
 	house.gate.position.x=move_toward(house.gate.position.x,4.23 if state.has("aberto") else 0.,dt*3.1)
@@ -391,6 +388,7 @@ func _input(ev:InputEvent) -> void:
 		if ev is InputEventKey and ev.pressed and not ev.echo:
 			match key_value(ev):
 				KEY_E: if vault_time<=0: interact()
+				KEY_Q: hero.shoulder*=-1.
 				KEY_TAB: switch("journal")
 				KEY_ESCAPE: session.open("pause")
 		return

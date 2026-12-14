@@ -32,3 +32,13 @@ A sala recebe o sol raso através das esquadrias do oeste. A luz volumétrica lo
 ![Sala sem efeitos de tela](../screenshots/cru.jpg)
 
 A captura de controle desliga FXAA, SSAO, SSIL, SSR, brilho e ajustes de cor. Permanecem a iluminação do mundo, a atmosfera, as sombras e a conversão HDR. A cena não usa distorção de vértices, redução de paleta nem filtro de tela para criar os detalhes de superfície.
+
+## Segunda passagem · M6
+
+Os 13 corpos próprios passaram a usar 1.646 a 1.758 triângulos. O agente tem 1.730 na roupa civil. Foram removidas tampas escondidas por outras partes do figurino. O ajuste de UV da manga considera também o texel adjacente ao fundo neutro. Isso eliminou o serrilhado cinza mesmo com as sombras desligadas. A caixa é alinhada à média dos pulsos e ao vetor entre as mãos em cada pose.
+
+O novo mapa de detalhes contém nove regiões de 128 × 128. Grelha, ímã da geladeira, portas de armário, lombadas, palhinha, pesponto, rádio, capa do álbum e tecido de folhagem entram como superfícies agrupadas por material. Trechos de lombada alternam com livros em relevo. A foto de 1999 usa 384 × 256 na moldura e no documento. A faixa verde serve de pista para o livro, inclusive com a interface fechada.
+
+Nas conversas, a posição da câmera é escolhida com seis testes de espaço até a altura do rosto, procurando enquadrar o interlocutor sem sobrepor a cabeça do agente. Ao sair, a câmera recupera a posição e a lente anteriores. A tecla Q alterna o ombro durante a exploração.
+
+A luz quente da adega e a fria do depósito indicam a passagem entre a casa e os bastidores. Há onze focos locais com queda por distância. O perfil médio usa a luz dos focos sem suas sombras dinâmicas. No baixo, ficam as fontes básicas e a luz direcional.

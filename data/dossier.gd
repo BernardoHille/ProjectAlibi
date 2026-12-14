@@ -8,7 +8,7 @@ const PAGES={
 	"Escola Municipal do Cedro, maio de 1998. Os trinta e dois alunos da professora Vera no último dia antes da interdição.\n\nNo verso, a lápis, uma lista de nomes e uma frase. “Quando o teto estiver pronto, a gente volta.”",
 	"Amanda, da Voz da Serra, está na varanda da piscina.","1998"],
 	"retrato":["INSTITUTO DA SERRA   /   RECORTE","O primeiro corte de fita",
-	"Na fotografia, Augusto sorri ao lado de uma placa de inauguração. Ao fundo, a construção tem janelas pintadas na parede.\n\nUma tira de papel verde ficou presa ao vidro da moldura. Tem um número escrito nela.",
+	"Augusto, ainda sem o bigode. As duas janelas azuis atrás dele são pintadas na parede.\n\nUma tira de papel verde ficou presa no vidro da moldura.",
 	"O volume de 1999 tem a mesma faixa verde.","1999"],
 	"jornal":["TERÇA-FEIRA   /   EDIÇÃO DA SERRA","A Voz da Serra",
 	"Instituto anuncia quarta reforma em escola fechada\n\nA cerimônia foi transferida para a residência de Augusto Ferraz. Segundo moradores, o prédio original, na estrada do Cedro, está interditado há décadas.",

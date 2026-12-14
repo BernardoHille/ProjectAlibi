@@ -96,7 +96,10 @@ func stride(goal:Vector3,speed:float,dt:float,radius:float=.42) -> bool:
 func adjust_distance(g:Node) -> void:
 	var lens:Vector3=g.camera.global_position
 	var head:=position+Vector3.UP*1.35
-	var along:=Geometry3D.get_closest_point_to_segment(head,lens,g.hero.position+Vector3.UP*1.39)
+	var destination:Vector3=g.hero.position+Vector3.UP*1.39
+	if g.mode=="dialogue" and g.actors.has(g.chat.speaker):
+		destination=g.actors[g.chat.speaker].position+Vector3.UP*1.52
+	var along:=Geometry3D.get_closest_point_to_segment(head,lens,destination)
 	rig.visible=lens.distance_to(head)>.95 and (head.distance_to(along)>.42 or (talking and g.mode=="dialogue"))
 
 func tick(g:Node,dt:float) -> void:
@@ -147,7 +150,11 @@ func tick(g:Node,dt:float) -> void:
 		rotation.y=lerp_angle(rotation.y,rest_angle,1.-exp(-dt*2.))
 	velocity.y-=18*dt
 	move_and_slide()
-	if apart<27. or walking>0.: animate(dt,get_real_velocity().slide(Vector3.UP).length())
+	if apart<27. or walking>0.:
+		var ambient_line:bool=g.mode=="play" and g.ui.overhead.has(who) and not talking
+		if ambient_line: talking=true
+		animate(dt,get_real_velocity().slide(Vector3.UP).length())
+		if ambient_line: talking=false
 
 func record() -> Dictionary:
 	return {"pos":position,"yaw":rotation.y,"rest":rest_angle,"dead":dead,"brain":brain,"suspicion":suspicion,"grace":grace,"stop":stop,"wait":wait,"last":last_seen,"cool":hit_time}

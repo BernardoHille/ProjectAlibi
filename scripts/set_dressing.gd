@@ -30,7 +30,7 @@ func road() -> void:
 		home.solid(Vector3(-26.22,1.02,32.26),Vector3(3.51,2.09,.78))
 		home.sign_at(Vector3(-26.2,2.33,30.67),"SERRA DAS ANTAS      •      312",.0022,PI)
 	p("metaltrashcan_closed",-23.91,-.024,31.91,-.81)
-	p("sov_radio",-4.95,.92,19.05,.414,.12)
+	if not p("sov_radio",-4.95,.92,19.05,.414,.12): home.transistor(Vector3(-4.95,.92,19.05),.12)
 	p("trip_cup",-4.45,.92,19.16,.132)
 	p("papers_log_1_stack",-3.61,.92,19.04,.37,.2)
 	p("farm_phone",-2.86,.92,19.01,.302,-.21)

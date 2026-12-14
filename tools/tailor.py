@@ -10,13 +10,42 @@ root=Path(__file__).resolve().parents[1]
 out=root/'assets/figurino'
 out.mkdir(exist_ok=True)
 source=root/'tools/art'
+maps={}
 def textile(name,dims):
     im=bpy.data.images.load(str(source/(name+'.png')))
     im.scale(*dims)
     im.filepath_raw=str(out/(name+'.png'))
     im.file_format='PNG'
     im.save()
+    # Retain read-only samples from the small atlases for UV fitting.
+    if name in ('agente','uniformes','convidados'):
+        import numpy as np
+        w,h=dims
+        rgba=np.empty(w*h*4,dtype='f')
+        im.pixels.foreach_get(rgba)
+        rgb=rgba.reshape(h,w,4)[::-1,:,:3]
+        delta=rgb.max(axis=2)-rgb.min(axis=2)
+        lum=rgb.mean(axis=2)
+        gray=(delta<.032)&(lum>.376)&(lum<.502)
+        unsafe=gray.copy()
+        for dx,dy in ((1,0),(-1,0),(0,-1),(0,1)):
+            unsafe|=np.roll(gray,(dy,dx),axis=(0,1))
+        maps[name]=unsafe
     bpy.data.images.remove(im)
+
+def fit_uv(tex,uv):
+    # Pull outlines away from the neutral background, including the texel
+    # beside the silhouette. This moves UVs only, never paints the source.
+    if tex not in maps:return uv
+    mask=maps[tex]
+    h,w=mask.shape
+    x,y=int(uv[0]*w),int(uv[1]*h)
+    if not (0<=x<w and 0<=y<h) or not mask[y,x]:return uv
+    for i in range(1,10):
+        for ox in (-i,i):
+            if 0<=x+ox<w and not mask[y,x+ox]:
+                return ((x+ox+.5)/w,uv[1])
+    return uv
 # Shirt centre (front/back), y offset in source art, face index.
 costumes={
     'civil':('agente',294,756,0,-1),
@@ -66,7 +95,10 @@ def geom(name,verts,faces,uvs,groups,tex,smooth=True):
     for p,fr in zip(m.polygons,uvs):
         p.use_smooth=smooth
         for ix,uv in zip(p.loop_indices,fr):
-            layer.data[ix].uv=(uv[0]/dim[0],1-uv[1]/dim[1])
+            a,b=uv[0]/dim[0],uv[1]/dim[1]
+            if name.endswith(('Manga','Sapato','Calca','Mao','Polegar')):
+                a,b=fit_uv(tex,(a,b))
+            layer.data[ix].uv=(a,1-b)
     if tex not in materials:
         materials[tex]=bpy.data.materials.new(tex)
     obj.data.materials.append(materials[tex])
@@ -93,7 +125,12 @@ def lathe(name,rows,uvmap,tex,n=8,adjust=None,smooth=True):
             a=(j+.5)*2*pi/n
             faces.append([r*n+i for i in inds])
             uvs.append([uvmap(rows[r+i//n],i%n*2*pi/n,a) for i in inds])
+    # End rings buried in adjacent sections (belt, trousers, cuffs, neck).
+    # Leave exterior rims and the underside of the sole closed.
+    hidden_top=name.endswith(('Manga','Mao','Sapato','Calca')) or name in ('Pescoco','Quadril')
+    hidden_base=name in ('Pescoco','Nuca') or name.endswith('Calca')
     for ri,sgn in [(0,1),(len(rows)-1,-1)]:
+        if (ri==0 and hidden_base) or (ri>0 and hidden_top):continue
         indices=list(range(n))[::sgn]
         faces.append([ri*n+i for i in indices])
         uvs.append([uvmap(rows[ri],i*2*pi/n,pi) for i in indices])
@@ -166,10 +203,10 @@ def suit(style):
           (.735,.016,.026,-.008,2,286,108,4,531,196),(.758,.028,.044,.001,4,280,109,7,515,196),
           (.819,.034,.054,.004,6,266,106,11,490,189),(.868,.029,.041,0.,5,254,102,12,461,184),
           (.909,.028,.035,0.,5,246,101,9,452,181)]]
-        lathe(k+'Mao',rows,cloth,tex,7)
+        lathe(k+'Mao',rows,cloth,tex,6)
         lathe(k+'Polegar',[band(.784,.013,.012,x-s*.024,.046,hand,3 if not hero else 6,267 if not hero else 481,s*(102 if not hero else 189)),
             band(.824,.018,.023,x-s*.022,.046,hand,4 if not hero else 6,259 if not hero else 465,s*(104 if not hero else 189)),
-            band(.855,.014,.018,x-s*.01,.022,hand,4 if not hero else 6,255 if not hero else 464,s*(103 if not hero else 186))],cloth,tex,5)
+            band(.855,.014,.018,x-s*.01,.022,hand,4 if not hero else 6,255 if not hero else 464,s*(103 if not hero else 186))],cloth,tex,4)
         thigh=k+'UpLeg';leg=k+'Leg';foot=k+'Foot'
         rows=[]
         for z,dx,dy,c,y,weight,u,v,mid,uu,vv,mm in [
@@ -184,7 +221,7 @@ def suit(style):
           (.884,.098,.111,.094,-.006,mix(thigh,'Hips',.14),20,250,26,41,466,51),
           (.984,.087,.107,.088,0,mix(thigh,'Hips',.79),18,238,24,41,419,49)]:
             rows.append(band(z,dx,dy,s*c,y,weight,uu if hero else u,vv if hero else v,s*(mm if hero else mid)))
-        lathe(k+'Calca',rows,cloth,tex,8)
+        lathe(k+'Calca',rows[:3]+rows[4:],cloth,tex,8)
         rows=[band(z,dx,dep,s*.122,y,foot,24 if hero else 14,yy if hero else v,s*(81 if hero else 45)) for z,dx,dep,y,v,yy in [
             (.005,.073,.145,.061,497,998),(.027,.075,.153,.062,493,990),(.06,.072,.149,.059,488,975),
             (.078,.071,.129,.045,483,965),(.121,.056,.082,0,479,957)]]
@@ -248,7 +285,7 @@ def sculpt(style,portrait):
         return (xf-fw*.836+sin(a)*9,ye+(1.674-row[0])*1060)
     for s in [-1,1]:
         lathe('Orelha',[(1.625,.01,.013,s*.086*w,.003,'Head'),
-            (1.653,.013,.021,s*.09*w,.002,'Head'),(1.676,.01,.013,s*.089*w,.002,'Head')],profile,text,6)
+            (1.653,.013,.021,s*.09*w,.002,'Head'),(1.676,.01,.013,s*.089*w,.002,'Head')],profile,text,5)
         if hero:
             # Sideburn and brushed-back grey temple. Projected from the profile.
             xv=[(.017,1.665,.094),(.061,1.703,.078),(.028,1.752,.095),(-.03,1.762,.1),(-.064,1.704,.089),(-.031,1.679,.102)]
@@ -258,7 +295,7 @@ def sculpt(style,portrait):
     def throat(row,a,side):
         return (xf+sin(a)*fw*.46, yb+(.27 if hero else .177)*(ye-yt)*max(.065,min(1.,(1.596-row[0])*11.)))
     lathe('Pescoco',[(1.481,.092,.088,0,.008,'Spine'),(1.539,.067,.067,0,.012,mix('Spine','Head',.4)),(1.562,.061,.066,0,.018,mix('Spine','Head',.7)),
-        (1.596,.067,.074,0,.021,'Head'),(1.624,.056,.074,0,.012,'Head')],throat,text,9)
+        (1.596,.067,.074,0,.021,'Head'),(1.624,.056,.074,0,.012,'Head')],throat,text,8)
     if style in ('guarda','entrega'):
         def cap(row,a,side):
             u=259 if style=='entrega' else 966
@@ -292,7 +329,7 @@ def export(name,style,portrait):
     bpy.ops.export_scene.gltf(filepath=str(out/(name+'.glb')),export_format='GLB',export_yup=True,
         export_animations=False,export_texcoords=True,export_skins=True,export_cameras=False,export_lights=False)
 if __name__=='__main__':
-    for n,dim in [('agente',(512,342)),('uniformes',(768,512)),('convidados',(768,512)),('rostos',(384,384)),('materiais',(384,384)),('nono',(256,128))]:
+    for n,dim in [('agente',(512,342)),('uniformes',(768,512)),('convidados',(768,512)),('rostos',(384,384)),('materiais',(384,384)),('nono',(256,128)),('instituto',(384,256)),('detalhes',(384,384))]:
         textile(n,dim)
     for style,data in costumes.items():export(style,style,data[4])
     export('entregador','entrega',-1)

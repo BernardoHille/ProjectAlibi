@@ -36,3 +36,11 @@ Os arquivos `screenshots/jogo_*.jpg` vêm da partida automatizada sem complement
 ## Limites
 
 O ensaio direto do executável foi feito no M4. A validação dos marcos a partir do M5 ocorre pelo MCP. A duração do percurso automatizado não prevê o tempo da primeira partida humana. Ainda não há medição de público para a meta de 45 a 75 minutos.
+
+## M6 · luz e enquadramento de diálogo
+
+A partida por inputs de velocidade normal com complementos e capturas em 1920 × 1080, perfil alto, completou a entrada, entrega, libertação de Rafael, provas, Augusto e extração. Foram 6.637 passos acompanhados pelo roteiro, dois questionamentos, zero alarmes, zero recuperações de posição e 100 de vida. A amostra gráfica teve 10.840 quadros, média de 100,1 FPS, mediana de 9,90 ms, p95 de 13,14 ms e máximo de 22,07 ms. O pico observado foi de 2.264 chamadas de desenho. O jogo estava no editor por MCP. A taxa observada perto de 100 FPS não estima o teto de desempenho do hardware.
+
+Foi conferido o enquadramento de Juninho junto à van, Beto no portão, Rafael no depósito e Augusto perto da estante. As mãos do agente no uniforme foram avaliadas também numa vista lateral. A inspeção do material do casaco inclui uma imagem de controle com os efeitos de tela desativados. A galeria de poses inclui o corredor, a cozinha, o escritório e o jardim à noite.
+
+Na primeira repetição pública, a câmera de Augusto atravessou as lombadas numa posição junto à estante. Uma camada de colisão exclusiva das câmeras cobre o volume que se projeta além da estrutura. O ensaio de regressão passou 32 verificações de troca de ombro, visibilidade, frustum e restauração de controle em cinco posições, além dos 402 casos anteriores. A repetição gráfica sem opcionais enquadrou Augusto no mesmo ponto e concluiu a missão sem alarmes. [Imagem do reencontro](../screenshots/jogo_augusto.jpg).

@@ -12,6 +12,7 @@ var radius:=SphereShape3D.new()
 var last_distance:=2.88
 var aiming:=false
 var shoulder:=1.
+var shoulder_blend:=1.
 var step_distance:=0.
 signal footstep
 
@@ -48,12 +49,13 @@ func walk(dt:float) -> void:
 func camera_tick(dt:float,snap:bool=false) -> void:
 	var axis:=Basis.from_euler(Vector3(pitch,yaw,0))
 	var pivot:=global_position+Vector3.UP*(1.53-duck*.39)
-	var offset:=axis.x*.58*shoulder+axis.z*(1.48 if aiming else orbit)
+	shoulder_blend=shoulder if snap else lerpf(shoulder_blend,shoulder,1.-exp(-dt*12.))
+	var offset:=axis.x*.58*shoulder_blend+axis.z*(1.48 if aiming else orbit)
 	var q:=PhysicsShapeQueryParameters3D.new()
 	q.shape=radius
 	q.transform=Transform3D(Basis(),pivot)
 	q.motion=offset
-	q.collision_mask=1|4
+	q.collision_mask=1|4|8
 	var safe:=get_world_3d().direct_space_state.cast_motion(q)[0]*offset.length()
 	last_distance=safe if snap or safe<last_distance else lerpf(last_distance,safe,1.-exp(-dt*9.))
 	cam.global_position=pivot+offset.normalized()*last_distance

@@ -20,3 +20,6 @@ M3 publicado em eb4302e. Vinte personagens, conversas sobre a cabeça, investiga
 ## M5 · 14/12/2026
 M4 publicado em 43dbea2. Nova direção de arte aplicada à casa, aos personagens e à estrada. Análise de 255 candidatos de 14 famílias. Recriados o agente e seus figurinos no Blender com pintura de baixa resolução e animação por esqueleto. Conversão de veículos, jardim, copa e objetos de uso cotidiano, com biblioteca local opcional. Sete documentos legíveis durante a operação. SSIL e SSR no perfil alto. Galeria de comparação com efeitos de tela desligados e capturas da partida.
 A regressão cobre as seis ordens de objetivos. A rota da pizza foi concluída em 1080p com e sem complementos locais. Resultados e condições em TEST_REPORT.md. O próximo passe é a câmera de conversa, objetos de investigação, atuação e aprofundamento do percurso.
+
+## M6 · 14/12/2026
+M5 publicado em 782bc2e. Refinamento das malhas e projeções UV, mãos sob a caixa, animação de fala e câmera de diálogo com teste de obstrução. Sombras locais, fotos e livros de investigação, decoração de época e vegetação dos pacotes substituindo as folhas sem textura. Novos testes de câmera em partida e medição de 1080p no perfil alto. Próximo marco inclui histórias opcionais, introdução, saída e validação da distribuição local.

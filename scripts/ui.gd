@@ -280,7 +280,17 @@ func inspect_page() -> void:
 	text(x+50,y+107,d[1],44,ink,narrow)
 	panel(x+51,y+126,604,2,ink)
 	panel(x+51,y+131,604,1,ink)
-	draw_multiline_string(font,Vector2(x+52,y+173),d[2],HORIZONTAL_ALIGNMENT_LEFT,604,19,9,ink)
+	if game.reading=="retrato":
+		var press:=preload("res://assets/figurino/instituto.png")
+		draw_set_transform(Vector2(x+201,y+257),-.062)
+		panel(-150,-101,308,215,Color("25120556"))
+		panel(-154,-106,308,214,Color("fff9e5"))
+		draw_texture_rect(press,Rect2(-144,-96,288,192),false)
+		panel(-105,79,66,25,Color("31865f"))
+		draw_set_transform(Vector2.ZERO)
+		draw_multiline_string(font,Vector2(x+381,y+172),d[2],HORIZONTAL_ALIGNMENT_LEFT,277,17,10,ink)
+	else:
+		draw_multiline_string(font,Vector2(x+52,y+173),d[2],HORIZONTAL_ALIGNMENT_LEFT,604,19,9,ink)
 	panel(x+52,y+390,605,1,Color("976947"))
 	text(x+52,y+418,"NOTA DE CAMPO",13,sepia,bold)
 	text(x+52,y+449,d[3],17,ink,bold)

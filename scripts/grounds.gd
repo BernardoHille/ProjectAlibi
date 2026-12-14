@@ -179,6 +179,21 @@ func pine(p:Vector3,h:float,hit:bool) -> void:
 			art.crown(id,q+Vector3.UP*.14,r*3.38,r*.967,a)
 
 func fern(p:Vector3,h:float) -> void:
+	# Root a different silhouette in each bed. Keep the random stream of the grove stable.
+	var variants:=["more_ar6","home_plants_flowers_010","more_ar8","bush_04","bush_03"]
+	var which:=posmod(hash(p),variants.size())
+	var id:String=variants[which]
+	var scale_plant:=1.2
+	var high:=.73
+	if p.y>.08:
+		id="bush_04" if p.y>.58 else "home_plants_flowers_010"
+		scale_plant=.82
+		high=.85
+	if not art.has(id): id="bush_04" if which%2==0 else "bush_01"
+	if art.has(id):
+		art.crown(id,p+Vector3.UP*high*h*.417,h*scale_plant,h*high,p.x+p.z+h)
+		for j in 34: rng.randf()
+		return
 	var st:=surface(p,"")
 	for i in 17:
 		var a:=i*2.4

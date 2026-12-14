@@ -180,6 +180,7 @@ func use_id(id:String) -> void:
 	await face_to(p.x,p.z)
 	if verify(g.nearby==id,"E "+id):
 		await key(KEY_E)
+		if g.mode=="dialogue" and id in ["rafael","augusto","juninho","nilo","amanda"]: await take(id)
 		if g.mode=="inspect":
 			await take(id)
 			verify(g.reading==id,"Leitura "+id)
@@ -535,7 +536,7 @@ func run_checks() -> void:
 	Engine.time_scale=3.
 	Engine.physics_ticks_per_second=180
 	Engine.max_physics_steps_per_frame=24
-	for id in ["logic","social","save"]:
+	for id in ["logic","social","save","camera"]:
 		last=id
 		var suite:Node=load("res://tests/check_"+id+".gd").new()
 		add_child(suite)

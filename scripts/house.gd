@@ -10,7 +10,9 @@ func kitchen() -> void:
 	block(14.37,.88,-.16,1.1,.08,10.02,"323034","pedra")
 	for i in 10:
 		var z:float=4.31-i
-		block(14.56,1.71,z,.66,1.12,.969,"d5c099","madeira",false)
+		block(14.56,1.71,z,.66,1.12,.969,"86775b","madeira",false)
+		inset(Vector3(14.226,2.27,z),.951,1.094,Paint.CABINET,-PI/2)
+		inset(Vector3(13.894,.472,z),.965,.77,Paint.CABINET,-PI/2,0.,"e2d9b7")
 		block(14.2,1.83,z,.07,.041,.56,GOLD,"metal",false)
 		block(13.882,.71,z,.055,.03,.56,GOLD,"metal",false)
 	block(14.24,1.66,-.14,.1,.04,9.97,PALE,"light",false)
@@ -41,20 +43,39 @@ func kitchen() -> void:
 		block(14.32,.966,-2+i*.179,.23,.33,.155,["a24624","d89d48","416352"][i%3],"",false)
 	for i in 3:
 		pendant(Vector3(7.86+i,2.52,2.76),3.53)
-		lamp(Vector3(11.22,2.61,2.16-i*4.63),"ffe4ae",1.14,4.62)
-	lamp(Vector3(8.65,2.21,2.77),"ffbf72",.38,2.86).light_specular=.073
+		lamp(Vector3(11.22,2.53,1.83-i*4.39),"ffe4ae",1.04,4.62).light_specular=.095
+	lamp(Vector3(8.65,2.21,2.77),"ffbf72",.34,2.86).light_specular=.021
 	block(11.45,0,-3.21,4.34,.93,1.32,"446955","madeira")
 	block(11.45,.93,-3.21,4.5,.068,1.48,"473e3a","pedra")
 	for i in 4:
 		if i==3 and art.has("pan"): continue
-		pot(Vector3(10.38+i*.63,1.,-3.19),.31,.226,.256,"9e9486",12,"metal")
-		pot(Vector3(10.38+i*.63,1.31,-3.19),.05,.269,.058,"aca59b",12,"metal")
-	block(11.45,2.29,-3.21,4.5,.24,1.48,"bbb2a6","metal",false)
-	block(11.45,2.53,-3.21,2.,1.,.87,"aaa8a3","metal",false)
+		var pan:=Vector3(10.18+i*.759,1.,-3.19)
+		var h:=.281 if i!=2 else .17
+		var enamel:String=["643327","50646b","274542","823424"][i]
+		pot(pan,.03,.236,.239,DARK,10,"metal")
+		pot(pan+Vector3.UP*.03,h,.197,.221,enamel,10,"metal")
+		pot(pan+Vector3.UP*(h+.027),.021,.234,.234,DARK,10,"metal")
+		pot(pan+Vector3.UP*(h+.048),.041,.218,.121,enamel,10,"metal")
+		pot(pan+Vector3.UP*(h+.089),.047,.046,.056,DARK,8)
+		for s:int in [-1,1]:
+			box(pan+Vector3(.251*s,h*.82,0),Vector3(.134,.048,.126),DARK,"linho")
+		for j in 4: box(pan+Vector3(0,-.003,.42+j*.057),Vector3(.58,.009,.028),DARK,"metal")
+	block(11.45,2.29,-3.21,4.5,.24,1.48,"655e59","metal",false)
+	block(11.45,2.53,-3.21,2.,1.,.87,"464445","metal",false)
+	for i in 4:
+		inset(Vector3(10.73+.48*i,2.98,-2.771),.467,.81,Paint.GRILLE)
+	for i in 5:
+		inset(Vector3(9.69+i*.88,2.41,-2.466),.861,.19,Paint.GRILLE,0.,0.,"dbd3cc",Rect2(.015,.62,.93,.371))
+	block(11.45,2.27,-2.46,4.53,.024,.052,DARK,"metal",false)
 	block(10.75,0,-6.,8.36,3.54,.24,PALE)
 	for i in 3:
 		block(13.83-i*1.1,0,-5.34,1.03,2.3,.95,"a6b1a8","metal")
 		block(13.44-i*1.1,.83,-4.83,.036,.64,.08,DARK,"metal",false)
+		var x:=13.83-i*1.1
+		inset(Vector3(x,.76,-4.859),1.,1.38,Paint.FRIDGE,0.,0.,"c1c6ca",Rect2(.04,.386,.92,.594))
+		inset(Vector3(x,1.889,-4.859),1.,.726,Paint.FRIDGE,0.,0.,"f6f3ea",Rect2(0,0,1.,.82) if i==1 else Rect2(.05,.41,.91,.54))
+		block(x,1.47,-4.86,1.,.032,.04,DARK,"metal",false)
+		inset(Vector3(x,.063,-4.85),.97,.113,Paint.GRILLE,0.,0.,"817975",Rect2(.044,.06,.91,.45))
 	sign_at(Vector3(9.05,1.9,-5.865),"COPA   /   01",.005,0,DARK)
 
 func build() -> void:
@@ -156,9 +177,16 @@ func lounge() -> void:
 			var u:=p+Vector3(i*.994-1.491,.447,0)
 			box(u,Vector3(.971,.195,.813),"d47640","couro")
 			box(u+Vector3(0,.24,s*.25),Vector3(.958,.426,.276),"d87540","couro")
+			inset(u+Vector3.UP*.101,.95,.79,Paint.LEATHER,float(i%2)*PI,-PI/2,"fbeace")
+			inset(u+Vector3(0,.24,s*.11),.949,.412,Paint.LEATHER,PI if s>0 else 0.)
+			inset(u+Vector3(0,.2,s*.556),.981,.43,Paint.LEATHER,0. if s>0 else PI,0.,"fae1d4")
 		for i:int in [-1,1]:
 			box(p+Vector3(i*2.13,.534,0),Vector3(.31,.33,.978),"b05937","couro")
-			box(p+Vector3(i*1.61,.736,-s*.017),Vector3(.51,.409,.19),"ffdb96" if i==1 else "315054","linho",false,i*s*.46)
+			var pillow:=p+Vector3(i*1.61,.736,-s*.017)
+			var rot:=i*s*.46
+			box(pillow,Vector3(.51,.409,.19),"ffdb96" if i==1 else "315054","linho",false,rot)
+			for direction:int in [-1,1]:
+				inset(pillow+Vector3(0,0,direction*.098).rotated(Vector3.UP,rot),.496,.405,Paint.LINEN,rot+(PI if direction<0 else 0.))
 	pot(Vector3(-10.66,.022,-.26),.31,.44,.28,DARK,10)
 	pot(Vector3(-10.66,.332,-.26),.073,.843,.843,"fdd9af",12,"pedra")
 	solid(Vector3(-10.66,.2,-.26),Vector3(1.45,.41,1.45))
@@ -180,6 +208,9 @@ func lounge() -> void:
 			var z:float=-7.3+s*1.16
 			block(x,.39,z,.58,.128,.55,"687551","linho",true)
 			block(x,.44,z+.25*s,.55,.489,.083,"916340","madeira",false)
+			inset(Vector3(x,.738,z+.295*s),.463,.292,Paint.CANE,0. if s==1 else PI)
+			inset(Vector3(x,.738,z+.205*s),.463,.292,Paint.CANE,PI if s==1 else 0.)
+			inset(Vector3(x,.521,z),.556,.517,Paint.LINEN,0.,-PI/2)
 			for a:int in [-1,1]:
 				for b:int in [-1,1]:
 					block(x+a*.23,0,z+b*.218,.052,.42,.052,DARK,"",false)
