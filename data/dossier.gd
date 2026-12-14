@@ -1,6 +1,9 @@
 extends RefCounted
 # Origin, heading, excerpt, margin note, physical mark
 const PAGES={
+	"croqui":["ENGENHARIA   /   CÓPIA DO FISCAL","A quarta via",
+	"Escola do Cedro. Dois pavilhões, quatro salas, uma quadra. No lugar da cobertura, o engenheiro escreveu a lápis que a obra parou nas fundações.\n\nMedição final em branco. O papel tem quatro furos de carbono e um carimbo de setembro de 1999.",
+	"Álvaro está na galeria superior. Falta a assinatura dele.","04"],
 	"bilhete":["ADMINISTRAÇÃO   /   TURNO B","Livro de ocorrências",
 	"18h10    A pedido do sr. Marcelo, o depósito 03 fica fora da ronda de limpeza. Retirar a roupa de cama com a governanta.\n\n18h40    Entreguei o jantar na porta. O rapaz pediu que ligassem para a mãe. Recado pendente.",
 	"Rafael. A porta fica depois dos barris de carvalho.","03"],

@@ -20,11 +20,16 @@ Jogo brasileiro de infiltração social em terceira pessoa. Descubra uma maneira
 | Q | Alternar o ombro da câmera |
 | E | Conversar, examinar, trocar de roupa, pedir que Rafael espere ou acompanhe |
 | Setas e Enter, números ou clique | Escolher uma resposta |
-| Tab e setas | Consultar o diário e virar páginas |
+| Tab | Abrir e fechar o diário |
+| 1 a 3 ou ← → no diário | Alternar entre notas, pessoas e documentos |
+| ↑ ↓ e E no diário | Percorrer a seção e reler o documento selecionado |
+| ← → no rádio | Procurar outra emissora. A e D fazem a sintonia fina |
 | Botão direito e clique esquerdo | Focar e realizar uma ação de confronto a curta distância |
 | Esc | Fechar a leitura, sair de uma conversa ou abrir a pausa |
 
 O menu de pausa oferece salvamento e configurações de som, mouse e gráficos. A partida também mantém um ponto automático e uma cópia anterior. As conversas à distância usam caixas sobre os personagens, sem dublagem.
+
+Há quatro histórias opcionais na festa. Uma pergunta na galeria, um álbum, o rádio da lavanderia ou um telefonema podem mudar o que acontece depois. O diário guarda o que você descobriu e permite reler os documentos da casa.
 
 ![Salão ao entardecer](screenshots/sala.jpg)
 ![O agente](screenshots/agente.jpg)

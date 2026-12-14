@@ -151,15 +151,28 @@ func service() -> void:
 			home.solid(Vector3(x,.63,-9.21),Vector3(.907,1.26,.882))
 		p("loft_soap_powder",12.06,1.262,-9.27,.267,.1)
 		home.sign_at(Vector3(12.47,1.92,-9.95),"L A V A N D E R I A",.00291)
+	home.block(8.42,0,-9.24,2.21,.867,.91,"8d6b53","madeira")
+	home.item("radio",Vector3(9.035,1.06,-8.94),"Sintonizar o rádio")
 	if art.has("sov_tv"):
-		home.block(8.42,0,-9.24,2.21,.867,.91,"8d6b53","madeira")
 		p("sov_tv",8.077,.867,-9.226,.87,.06)
 		p("sov_radio",9.03,.867,-9.05,.43,-.17)
 		p("drink_can_soda_4",8.763,.867,-8.969,.142)
 		p("loft_control",8.371,.867,-8.928,.169,.28)
+	else:
+		home.transistor(Vector3(9.03,.867,-9.05),-.17)
+		p("book_red_01",8.09,.87,-9.13,.332,.24)
+		p("book_blue_04",8.087,.92,-9.144,.312,.139)
 
 func upstairs() -> void:
-	p("farm_phone",-11.955,4.761,-3.047,.322,2.648)
+	home.item("telefone",Vector3(-11.955,4.901,-2.991),"Telefonar para Lurdes")
+	if not p("farm_phone",-11.955,4.761,-3.047,.322,2.648):
+		var handset:=Vector3(-11.955,4.761,-3.047)
+		home.box(handset+Vector3.UP*.031,Vector3(.274,.062,.228),"29272a")
+		home.box(handset+Vector3(0,.071,-.068),Vector3(.301,.052,.068),"15151c","linho")
+		for i in 12:
+			home.box(handset+Vector3((i%3-1)*.042,.066,.017+floorf(i/3.)*.022),Vector3(.029,.008,.016),"ddc4a4")
+		for s:int in [-1,1]:
+			home.pot(handset+Vector3(.122*s,.052,-.068),.058,.051,.041,"181a21",8)
 	p("papers_envolope_redacted",-11.54,4.783,-3.72,.397,-.31)
 	p("floppy",-11.249,4.783,-3.258,.112,-.36)
 	p("papers_log_1_stack",-9.81,4.913,-3.43,.427,.074)
@@ -198,7 +211,12 @@ func garage() -> void:
 	p("drink_can_soda_2",17.362,.93,1.425,.147,-.453)
 	p("box_03",21.491,1.101,6.11,.643,-.038)
 	p("box_01",21.987,1.101,7.035,.494,.117)
-	p("dori_clothbag",21.49,1.101,7.714,.57,.68)
+	if not p("dori_clothbag",21.49,1.101,7.714,.57,.68):
+		home.box(Vector3(21.49,1.239,7.714),Vector3(.571,.276,.312),"495562","linho",false,.19)
+		for s:int in [-1,1]: home.box(Vector3(21.49+.183*s,1.239,7.714-.035*s),Vector3(.047,.284,.317),"824725","madeira",false,.19)
+		home.box(Vector3(21.49,1.398,7.714),Vector3(.192,.054,.041),"543722","linho",false,.19)
+	home.item("croqui",Vector3(21.47,1.406,7.843),"Examinar a bolsa de Álvaro")
+	home.sign_at(Vector3(21.61,.736,8.089),"A. PEREIRA     /     04",.00214)
 	p("home_paint_pot",21.179,1.101,6.999,.36)
 	p("home_mower",22.339,.011,1.25,1.19,PI/2)
 	p("wood_pallet",16.89,.008,6.94,1.37)

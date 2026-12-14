@@ -23,3 +23,6 @@ A regressão cobre as seis ordens de objetivos. A rota da pizza foi concluída e
 
 ## M6 · 14/12/2026
 M5 publicado em 782bc2e. Refinamento das malhas e projeções UV, mãos sob a caixa, animação de fala e câmera de diálogo com teste de obstrução. Sombras locais, fotos e livros de investigação, decoração de época e vegetação dos pacotes substituindo as folhas sem textura. Novos testes de câmera em partida e medição de 1080p no perfil alto. Próximo marco inclui histórias opcionais, introdução, saída e validação da distribuição local.
+
+## M7 · 14/12/2026
+M6 publicado em 715cf9a. Elenco ampliado para 23 NPCs, quatro histórias opcionais, telefone, rádio sintonizável, diário de pessoas e documentos, seis combinações de diálogo de saída e consequências no relatório. Compatibilidade com a gravação v2. Passaram 581 verificações e as seis ordens da operação em 1080p. Escala e efeitos são registrados por percurso. Em seguida, revisar a chegada na estrada, a transição para o controle e o embarque com Rafael.

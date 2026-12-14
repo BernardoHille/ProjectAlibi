@@ -12,7 +12,23 @@ const PERMISSIONS := {
 const ZONES := ["Jardim","Serviço","Salão","Varanda","Galeria","Escritório","Subsolo"]
 const NAMES := {"civil":"Civil","entrega":"Entregador","visita":"Convidado","apoio":"Manutenção","guarda":"Segurança"}
 const GOALS := {"resgate":"Libertar Rafael","provas":"Recuperar os arquivos","alvo":"Eliminar Augusto Ferraz"}
+const THREADS:={
+	"escola":["A escola de papel",["escola","foto_turma"],"publicado"],
+	"recado":["Deixa a luz acesa",["numero"],"recado"],
+	"planta":["A quarta via",["planta","croqui"],"assinou"],
+	"partida":["A virada",["partida","placar"],"dedicatoria"]
+}
 const NOTES := {
+	"numero":"Telefonar para Lurdes, mãe do Rafael, na mesa do escritório.",
+	"recado":"Avisei Lurdes. Hoje a luz da varanda fica acesa.",
+	"ouviu":"Rafael falou com a mãe pelo telefone de Augusto.",
+	"planta":"Álvaro guardou uma cópia na bolsa de lona sobre os caixotes da garagem.",
+	"croqui":"Devolver a planta original a Álvaro, junto à janela da galeria superior.",
+	"assinou":"Álvaro assinou a planta e confirmou o ano do livro no escritório.",
+	"partida":"Paulo pediu o placar. Rádio da lavanderia, no fundo da cozinha.",
+	"placar":"O União virou para 4 a 3. Mauro acompanha o jogo lá embaixo.",
+	"dedicatoria":"Paulo dedicou a vitória ao turno da noite. O Mauro ficou sabendo.",
+	"frequencia":"Rádio Voz da Serra. Uma reforma do Instituto foi paga quatro vezes.",
 	"escola":"Vera e Amanda procuram o álbum na suíte do andar de cima.",
 	"foto_turma":"Levar a foto da turma de 1998 até Amanda, junto à piscina.",
 	"publicado":"Amanda confirmou a publicação da matéria. Vera está protegida.",
@@ -59,6 +75,26 @@ func set_once(id:String) -> bool:
 
 func apply(action:String) -> bool:
 	match action:
+		"recado","ouviu":
+			if not has("numero") or has("recado"): return false
+			if action=="ouviu":
+				if not has("resgate") or companion!="junto": return false
+				set_once("ouviu")
+			return set_once("recado")
+		"croqui":
+			if not has("planta"): return false
+			return set_once(action)
+		"assinou":
+			if not has("croqui"): return false
+			set_once("catalogo")
+			return set_once(action)
+		"dedicatoria":
+			if not has("placar"): return false
+			set_once("partida")
+			return set_once(action)
+		"publicado":
+			if not has("foto_turma"): return false
+			return set_once(action)
 		"kit":
 			if not has("favor") or has("entregue"): return false
 			role="entrega"
@@ -146,6 +182,14 @@ func rank_title() -> String:
 	if alarms: return "Caos"
 	if has("entregue") or has("convite") or has("servico"): return "Impostor"
 	return "Fantasma"
+
+func threads() -> Array:
+	var open:Array=[]
+	for key:String in THREADS:
+		var row:Array=THREADS[key]
+		if has(row[2]) or row[1].any(func(flag):return has(flag)):
+			open.append([row[0],has(row[2])])
+	return open
 
 func serialize() -> Dictionary:
 	var data:Dictionary={}

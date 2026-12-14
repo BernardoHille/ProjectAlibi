@@ -1,7 +1,8 @@
 extends CharacterBody3D
 ## Original and local cast use one pose in actor space, corrected for each bone's rest basis.
 const EXTRAS:={"lia":"f08","vera":"f31","amanda":"f37","irene":"f39","dora":"f48",
-	"davi":"m07","tomas":"m40","rui":"m45","lucas":"m36","pedro":"m48","jair":"m46"}
+	"davi":"m07","tomas":"m40","rui":"m45","lucas":"m36","pedro":"m48","jair":"m46",
+	"marta":"f49","alvaro":"m29","paulo":"m08"}
 const FIG:="res://assets/figurino/"
 var rig:Node3D
 var model:Node3D
@@ -117,6 +118,9 @@ func dress(style:String) -> void:
 				m.albedo_color=Color.WHITE
 				m.cull_mode=BaseMaterial3D.CULL_DISABLED
 				if m.resource_name=="uniformes" and who=="mauro": m.albedo_color=Color(.73,.84,1.)
+				if m.resource_name=="uniformes" and who=="paulo": m.albedo_color=Color(.99,.79,.49)
+				if m.resource_name=="uniformes" and who=="alvaro": m.albedo_color=Color(.85,.89,1.)
+				if m.resource_name=="convidados" and who=="marta": m.albedo_color=Color(.64,.82,.76)
 			var cloth:=ShaderMaterial.new()
 			cloth.shader=preload("res://shaders/figurino.gdshader")
 			cloth.set_shader_parameter("paint",m.albedo_texture)

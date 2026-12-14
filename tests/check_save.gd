@@ -32,6 +32,15 @@ func run() -> Array:
 	var pos:Vector3=g.actors.marcelo.position
 	var saved:Dictionary=service.read(g)
 	check(not saved.is_empty(),"read")
+	var previous:Dictionary=saved.duplicate(true)
+	previous.version=2
+	for id in service.ADDED_CAST: previous.people.erase(id)
+	var legacy:=FileAccess.open(service.path,FileAccess.WRITE)
+	legacy.store_var(previous,false)
+	legacy.close()
+	var migrated:Dictionary=service.read(g)
+	check(migrated.version==service.VERSION and migrated.people.has_all(service.ADDED_CAST),"v2 elenco")
+	check(migrated==saved,"v2 progresso")
 	g.state.apply("entregue")
 	check(service.write(g),"overwrite")
 	g.state.alert=3.

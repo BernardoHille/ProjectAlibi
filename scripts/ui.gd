@@ -1,4 +1,5 @@
 extends Control
+const Epilogue=preload("res://data/epilogue.gd")
 const Dossier=preload("res://data/dossier.gd")
 const Book=preload("res://data/dialogues.gd")
 const State=preload("mission.gd")
@@ -28,8 +29,7 @@ var danger:=0.
 var warning:=""
 var selection:Array=[]
 var overhead:Dictionary={}
-var page:=0
-var pages:=1
+var notebook:=preload("journal.gd").new()
 var saved_until:=0.
 var time_label:=""
 
@@ -83,8 +83,9 @@ func _draw() -> void:
 	match game.mode:
 		"play": hud()
 		"dialogue": conversation()
-		"journal": journal()
+		"journal": notebook.draw(self)
 		"inspect": inspect_page()
+		"radio": game.radio.draw(self)
 		"photo": pass
 		_: menus()
 
@@ -167,43 +168,6 @@ func conversation() -> void:
 	text(34,25,"Á L I B I     /     "+zone.to_upper(),14,DIM,bold)
 	text(w-322,25,"↑ ↓    Escolher     ENTER    Confirmar",14,DIM)
 
-func journal() -> void:
-	shade()
-	var x:=center-548
-	var y:=h*.5-303
-	panel(x,y,1096,606)
-	panel(x,y,1096,4,GOLD)
-	text(x+41,y+51,"OPERAÇÃO   /   01                                        DIÁRIO DE CAMPO",15,GOLD,bold)
-	text(x+41,y+119,"CASA DE VIDRO",54,PAPER,narrow)
-	text(x+41,y+174,"OBJETIVOS",15,GOLD,bold)
-	var i:=0
-	for id:String in State.GOALS:
-		text(x+41,y+216+i*36,("✓   " if state.has(id) else "○   ")+State.GOALS[id],18,DIM if state.has(id) else PAPER)
-		i+=1
-	text(x+41,y+324,("✓   " if state.has("fim") else "○   ")+"Sair com Rafael",18)
-	text(x+41,y+396,"IDENTIDADE   /   ITENS",15,GOLD,bold)
-	text(x+41,y+432,State.NAMES[state.role]+("    +    Pizza" if state.has("caixa") else ""),19)
-	if state.has("provas"): text(x+41,y+469,"Arquivos do Instituto",18)
-	text(x+41,y+558,"TAB    Voltar à operação",16,DIM)
-	panel(x+374,y+146,1,404,Color("363937"))
-	text(x+413,y+174,"ANOTAÇÕES",15,GOLD,bold)
-	var notes:Array[String]=[]
-	for id:String in state.flags:
-		if id=="foto_turma" and state.has("publicado"): continue
-		if id=="escola" and state.has("foto_turma"): continue
-		if id=="favor" and state.has("entregue"): continue
-		if id=="entrega" and state.has("entregue"): continue
-		if State.NOTES.has(id): notes.push_front(State.NOTES[id])
-	pages=maxi(1,ceili(notes.size()/10.))
-	page=clampi(page,0,pages-1)
-	for j in mini(10,notes.size()-page*10):
-		text(x+413,y+211+j*29,notes[j+page*10],16,PAPER,font,660)
-	if notes.is_empty(): text(x+413,y+211,"Observe a casa e converse com quem está por perto.",17,DIM)
-	if pages>1: text(x+413,y+510,"←  →    Página %d de %d"%[page+1,pages],14,GOLD)
-	text(x+413,y+556,"E   Interagir      C   Agachar      Botão direito + esquerdo   Ação próxima",15,DIM)
-	if state.has("publicado"): text(x+41,y+509,"✓   A escola de papel",16,GOLD,bold)
-	elif state.has("escola") or state.has("foto_turma"): text(x+41,y+509,"○   A escola de papel   /   opcional",16,GOLD)
-
 func menus() -> void:
 	var x:=maxf(60.,center-554)
 	var top:=h*.5-300
@@ -211,8 +175,9 @@ func menus() -> void:
 		"ending":
 			panel(0,0,w,69,Color.BLACK)
 			panel(0,h-69,w,69,Color.BLACK)
-			if game.session.ending<3.2: mid(h-29,"Rafael   /   "+("A Amanda conseguiu publicar. A Vera vai poder voltar." if state.has("publicado") else "Você sempre trabalha desse jeito?"))
-			else: mid(h-29,"Você   /   "+("Hoje foi até tranquilo. Só esqueci de cobrar a entrega." if state.has("entregue") else "O importante é que você está aqui."))
+			var lines:=Epilogue.exchange(state)
+			if game.session.ending<3.2: mid(h-29,"Rafael   /   "+lines[0])
+			else: mid(h-29,"Você   /   "+lines[1])
 			panel(0,0,w,h,Color(0,0,0,clampf(game.session.ending-6.,0.,1.)))
 			return
 		"menu":
@@ -242,17 +207,25 @@ func menus() -> void:
 			panel(x,top+14,1108,4,GOLD)
 			text(x+47,top+75,"OPERAÇÃO CONCLUÍDA     /     CASA DE VIDRO",19,GOLD,bold)
 			text(x+43,top+177,state.rank_title().to_upper(),86,PAPER,narrow)
-			if state.has("publicado"):
-				text(x+658,top+120,"A VOZ DA SERRA",15,GOLD,bold)
-				text(x+658,top+151,"A escola que só existiu no papel",21,PAPER,bold)
-			text(x+48,top+222,"3 / 3     •     Rafael extraído     •     Arquivos enviados     •     Ferraz eliminado",20,PAPER,bold)
+			text(x+48,top+222,"Rafael extraído     •     Arquivos enviados     •     Ferraz eliminado",17,PAPER,bold)
+			var lines:=Epilogue.reports(state)
+			var count:int=lines.filter(func(row):return row[2]).size()
+			panel(x+641,top+62,1,388,Color("534337"))
+			text(x+681,top+75,"DEPOIS DA FESTA      /      %d DE %d"%[count,State.THREADS.size()],16,GOLD,bold)
+			if lines.is_empty():
+				draw_multiline_string(font,Vector2(x+681,top+130),"Enquanto você levava Rafael pra casa, a festa continuou. Ficaram quatro histórias pra ouvir.",HORIZONTAL_ALIGNMENT_LEFT,355,17,5,DIM)
+			for i in lines.size():
+				var yy:=top+124+90*i
+				var done:bool=lines[i][2]
+				text(x+681,yy,("✓    " if done else "○    ")+lines[i][0],17,GOLD if done else DIM,bold)
+				draw_multiline_string(font,Vector2(x+681,yy+25),lines[i][1],HORIZONTAL_ALIGNMENT_LEFT,379,16,3,PAPER)
 			var discovered:=0
-			for key in ["favor","reuniao","ordem","celia","voo","varanda","catalogo","caderno","foto_turma"]:
+			for key in ["favor","reuniao","ordem","celia","voo","varanda","catalogo","caderno","foto_turma","numero","planta","placar"]:
 				discovered+=int(state.has(key))
 			var values:=[["Acesso",state.route],["Tempo","%02d:%02d"%[int(state.time)/60,int(state.time)%60]],["Alertas",str(state.alarms)],["Conversas",str(state.talks)],["Oportunidades",str(discovered)],["Seguranças afastados",str(state.incidents)]]
 			for i in values.size():
-				var xx:=x+48+(i%3)*345
-				var yy:=top+282+floorf(i/3.)*79
+				var xx:=x+48+(i%2)*278
+				var yy:=top+275+floorf(i/2.)*71
 				text(xx,yy,values[i][0].to_upper(),14,DIM,bold)
 				text(xx,yy+32,values[i][1],24,PAPER,bold)
 			for i in selection.size(): option(i,x+47+i*391,top+486,368,selection[i])

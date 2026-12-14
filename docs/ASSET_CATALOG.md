@@ -21,7 +21,7 @@ O Blender preparou 255 candidatos isolados. A seleção compara proporções, le
 | DoriHome.fbx e texturas | 10 | 20–480 | Violão, sacolas, liquidificador |
 | itchiosovpack1.blend e texturas | 6 | 140–360 | Rádio, chaleira, televisão e conservas |
 
-As variantes Characters Extras, Characters Extras 01 e Characters psx anteriores têm sobreposição com a edição 1.2. O pacote Models pack psx anterior traz alternativas DAE. Os compactados fbx e textures correspondem em parte ao material avulso. A seleção evita colocar versões repetidas no mesmo cômodo. Foram preparados 33 GLB para o repositório e 95 GLB para avaliação local, dos quais 14 são variações de pessoas. O contador do M6 registrou 546 instâncias individuais de 114 tipos de cenário e outros 11 modelos como figurantes. As copas agrupadas em MultiMesh não entram nessa contagem.
+As variantes Characters Extras, Characters Extras 01 e Characters psx anteriores têm sobreposição com a edição 1.2. O pacote Models pack psx anterior traz alternativas DAE. Os compactados fbx e textures correspondem em parte ao material avulso. A seleção evita colocar versões repetidas no mesmo cômodo. Foram preparados 33 GLB para o repositório e 95 GLB para avaliação local, dos quais 14 são variações de pessoas. O contador do M6 registrou 546 instâncias individuais de 114 tipos de cenário e outros 11 modelos como figurantes. No M7 o contador continuou em 546 instâncias de cenário. A partida confirmou 14 personagens da coleção local, com a entrada de Marta, Álvaro e Paulo. Há 23 NPCs e o protagonista. As copas agrupadas em MultiMesh não entram nessa contagem.
 
 ## Reconstrução opcional
 

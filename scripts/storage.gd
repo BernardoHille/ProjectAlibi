@@ -1,6 +1,7 @@
 extends RefCounted
 
-const VERSION=2
+const VERSION=3
+const ADDED_CAST=["marta","paulo","alvaro"]
 var base:="user://casa"
 var path:String:
 	get: return base+".sav"
@@ -31,9 +32,14 @@ func read(g:Node) -> Dictionary:
 		var obj:Variant=f.get_var(false)
 		if typeof(obj)!=TYPE_DICTIONARY: continue
 		var data:Dictionary=obj
-		if data.get("version")!=VERSION: continue
+		if data.get("version") not in [2,VERSION]: continue
 		if not data.has_all(["state","people","position","rotation","yaw","pitch","truce","sun","phone","gate"]): continue
 		if typeof(data.state)!=TYPE_DICTIONARY or typeof(data.people)!=TYPE_DICTIONARY: continue
+		if data.version==2:
+			# Old saves predate these contacts. Initialize only the newcomers.
+			for id:String in ADDED_CAST:
+				if not data.people.has(id): data.people[id]=g.actors[id].record()
+			data.version=VERSION
 		if not data.state.has_all(g.state.serialize().keys()) or not data.people.has_all(g.actors.keys()): continue
 		if typeof(data.position)!=TYPE_VECTOR3 or not data.position.is_finite() or data.position.y< -4.1: continue
 		if not data.state.role in g.state.PERMISSIONS or data.state.hp<=0: continue

@@ -19,6 +19,8 @@ var measurements:Array[float]=[]
 var previous_frame:=0
 var with_extras:=true
 var high_res:=false
+var qa_quality:=2
+var rate:=1
 var capture_run:=false
 var qa_frames:=0
 var longest_draw:=0
@@ -26,12 +28,13 @@ var steps:Array[float]=[]
 var last_signal:=0
 var profile_name:=""
 
-func configure(extras:bool=true,hd:bool=false,save_pictures:bool=false) -> String:
+func configure(extras:bool=true,hd:bool=false,save_pictures:bool=false,quality:int=2) -> String:
 	if running: return "busy"
 	with_extras=extras
 	high_res=hd
+	qa_quality=clampi(quality,0,2)
 	capture_run=save_pictures
-	profile_name=("_1080" if hd else "")+("_base" if not extras else "")
+	profile_name=("_1080" if hd else "_720")+("_base" if not extras else "")+("_q"+str(qa_quality))
 	return "ready"+profile_name
 
 func make_stage(sx:int,sy:int) -> SubViewport:
@@ -64,6 +67,7 @@ func start(path:String,entire:bool=true,speed:int=1,cli:bool=false) -> String:
 	longest_draw=0
 	running=true
 	automated=cli
+	rate=speed
 	route=path
 	full=entire
 	errors=0
@@ -101,6 +105,8 @@ func done() -> void:
 		latest="%.1f fps p50 %.2f p95 %.2f max %.2f"%[1000.*measurements.size()/measurements.reduce(func(a,b):return a+b),measurements[measurements.size()/2],measurements[int(measurements.size()*.95)],measurements.back()]
 	var summary:="%s %s frames=%d interventions=%d recovery=%d alarms=%d hp=%d events=%s %s"%[verdict,route,frame,interventions,g.recoveries,g.state.alarms,g.state.hp,str(g.state.history),latest]
 	summary+=" rendered=%d draw_max=%d res=%s extras=%s"%[qa_frames,longest_draw,str(g.get_viewport().get_texture().get_size()),with_extras]
+	var env:Environment=g.sun.environment
+	summary+=" scale=%.3f speed=%d quality=%d ssil=%s ssr=%s fog=%s"%[g.get_viewport().scaling_3d_scale,rate,g.sun.quality,env.ssil_enabled,env.ssr_enabled,env.volumetric_fog_enabled]
 	print(summary)
 	var log:=FileAccess.open("res://builds/qa_"+route+profile_name+".log",FileAccess.WRITE)
 	if log: log.store_line(summary)
@@ -140,7 +146,7 @@ func key(k:int) -> void:
 		ev.physical_keycode=k
 		ev.keycode=k
 		ev.pressed=down
-		if high_res: g.get_viewport().push_input(ev,true)
+		if not automated: g.get_viewport().push_input(ev,true)
 		else:
 			Input.parse_input_event(ev)
 			Input.flush_buffered_events()
@@ -195,10 +201,13 @@ func run() -> void:
 	g=load("res://main.tscn").instantiate()
 	g.testing=true
 	g.get_node("Casa").art.local_enabled=with_extras
-	if high_res:
-		studio=make_stage(1920,1080)
+	if not automated:
+		studio=make_stage(1920,1080) if high_res else make_stage(1280,720)
 		studio.add_child(g)
 	else: add_child(g)
+	g.session.options.quality=qa_quality
+	g.session.apply()
+	verify(g.sun.quality==qa_quality and is_equal_approx(g.get_viewport().scaling_3d_scale,[.62,.8,1.][qa_quality]),"Qualidade solicitada")
 	await wait_frames(12)
 	await take("inicio")
 	await key(KEY_TAB)
@@ -207,8 +216,9 @@ func run() -> void:
 	await key(KEY_ESCAPE)
 	verify(g.mode=="pause","pause")
 	await key(KEY_ESCAPE)
-	if route=="pizza" or route=="van":
-		if route=="pizza":
+	if route in ["pizza","van","recado"]:
+
+		if route in ["pizza","recado"]:
 			await walk(-1.6,23.9)
 			await wait_frames(120)
 			await take("guarita")
@@ -226,7 +236,7 @@ func run() -> void:
 		await take("entregador")
 		await use_id("beto")
 		await take("beto")
-		verify(not g.chat.options.is_empty() and (g.chat.options[0][1]=="sabores")==(route=="pizza"),"PIZ-02")
+		verify(not g.chat.options.is_empty() and (g.chat.options[0][1]=="sabores")==(route in ["pizza","recado"]),"PIZ-02")
 		await choose()
 		await choose()
 		await wait_frames(80)
@@ -272,7 +282,7 @@ func run() -> void:
 		await walk(.19,20.83)
 		await walk(.15,13.51)
 		verify(g.state.role=="apoio","ordem de serviço")
-	elif route in ["social","stairs","jornal"]:
+	elif route in ["social","stairs","jornal","radio","planta"]:
 		await walk(-4.15,22.)
 		await use_id("nilo")
 		await choose()
@@ -289,6 +299,8 @@ func run() -> void:
 		verify(g.hero.position.z<18,"ALT-02")
 	verify(g.state.has("dentro"),"property")
 	if route=="jornal": await press()
+	if route=="radio": await broadcast()
+	if route=="planta": await carbon()
 	if route=="stairs":
 		await walk(0,4.23)
 		await walk(4.33,4.18,false)
@@ -310,7 +322,7 @@ func run() -> void:
 	done()
 
 func complete() -> void:
-	if route in ["pizza","van"]:
+	if route in ["pizza","van","recado"]:
 		await walk(11.9,4.38,false)
 		await walk(11.88,6.64)
 		await walk(0,6.65)
@@ -373,6 +385,9 @@ func captive() -> void:
 	await use_id("rafael")
 	await choose()
 	if not failed: print("Rafael: ",g.chat.line)
+	if route=="recado":
+		await choose(g.chat.options.size()-2)
+		verify(g.state.has("numero") and g.chat.node=="varandinha","Telefone de Lurdes")
 	if route=="van":
 		await choose(g.chat.options.size()-1)
 		verify(g.state.companion=="espera","EXT-03")
@@ -399,6 +414,26 @@ func files() -> void:
 		await walk(-10.81,-1.74)
 	await use_id("provas")
 	verify(g.state.has("provas"),"QST livro")
+	if route=="recado" and not failed:
+		await walk(-11.79,-2.,false)
+		await wait_frames(93)
+		await use_id("telefone")
+		await take("ligacao")
+		await choose()
+		await choose()
+		verify(g.state.has("recado") and g.state.has("ouviu"),"Rafael fala com a mãe")
+		await key(KEY_TAB)
+		await take("diario")
+		await key(KEY_RIGHT)
+		await take("pessoas")
+		await key(KEY_RIGHT)
+		await take("acervo")
+		await key(KEY_E)
+		verify(g.mode=="inspect" and g.reading=="provas","Reler provas")
+		await key(KEY_ESCAPE)
+		verify(g.mode=="journal" and g.ui.notebook.tab==2,"Voltar ao acervo")
+		await key(KEY_TAB)
+		verify(g.mode=="play","Encerrar diário")
 	await walk(-8.05,-1.54)
 	await walk(-8.14,-6.91)
 	await walk(4.35,-6.91)
@@ -553,3 +588,68 @@ func run_checks() -> void:
 	latest=str(results)
 	var log:=FileAccess.open("res://builds/qa_checks.log",FileAccess.WRITE)
 	log.store_line(verdict+" "+latest)
+
+func broadcast() -> void:
+	await walk(0,4.12)
+	await walk(1.82,4.08)
+	await walk(1.82,-7.27)
+	await walk(7.3,-7.27)
+	await walk(9.,-8.,false)
+	await use_id("radio")
+	if not verify(g.mode=="radio","Rádio no mundo"): return
+	await key(KEY_RIGHT)
+	await wait_frames(46)
+	await take("radio")
+	verify(g.state.has("placar"),"94,7")
+	await key(KEY_LEFT)
+	await wait_frames(43)
+	verify(g.state.has("frequencia"),"89,1")
+	await key(KEY_E)
+	verify(g.mode=="play","Deixar rádio")
+	await walk(7.22,-7.12)
+	await walk(1.88,-7.36)
+	await walk(.21,-7.72)
+	await walk(.11,-12.52)
+	await walk(-3.1,-13.46)
+	await walk(-5.64,-14.4,false)
+	await walk_up("paulo")
+	await choose()
+	await choose()
+	verify(g.state.has("dedicatoria"),"A virada")
+
+func walk_up(id:String) -> void:
+	if failed: return
+	for i in 4:
+		var person:Vector3=g.actors[id].position
+		if person.distance_to(g.hero.position)<1.94: break
+		await walk(person.x,person.z)
+	await use_id(id)
+
+func carbon() -> void:
+	await walk(0,4.12)
+	await walk(4.35,4.12,false)
+	await walk(4.35,-7.)
+	await walk(-2.18,-7.14)
+	await walk_up("alvaro")
+	await choose()
+	await choose()
+	await choose()
+	verify(g.state.has("planta"),"Falar com o engenheiro")
+	await walk(4.35,-7.)
+	await walk(4.35,4.13)
+	await walk(.17,4.12)
+	await walk(0,10.81)
+	await walk(19.96,10.92)
+	await walk(21.42,8.89)
+	await use_id("croqui")
+	verify(g.state.has("croqui"),"Via da garagem")
+	await walk(20.,10.86)
+	await walk(.08,10.88)
+	await walk(.11,4.17)
+	await walk(4.35,4.12,false)
+	await walk(4.35,-7.)
+	await walk(-2.18,-7.14)
+	await walk_up("alvaro")
+	await choose()
+	await choose()
+	verify(g.state.has("assinou"),"A quarta via")

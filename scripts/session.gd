@@ -16,7 +16,7 @@ var config_path:="user://preferencias.cfg"
 func start(g:Node) -> void:
 	game=g
 	if game.testing:
-		store.base="res://builds/test_" + str(OS.get_process_id())
+		store.base="res://builds/test_%s_%s"%[OS.get_process_id(),game.get_instance_id()]
 		config_path=store.base+".cfg"
 	var cfg:=ConfigFile.new()
 	if cfg.load(config_path)==OK:

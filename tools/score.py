@@ -91,3 +91,38 @@ save("porta",noise(t,75,280)*np.sin(t*np.pi/.76)**2+.14*noise(t,1700,4200)*env(t
 save("nota",(osc(622.25,t)+osc(932.32,t)*.38)*env(t,.008,.143))
 save("impacto",(chirp(46+168*np.exp(-25*t))+noise(t,120,1170)*.59)*env(t,.002,.084))
 save("papel",noise(t,620,4260)*env(t,.032,.097)*(.62+.4*osc(18,t)))
+
+# Rádio da lavanderia. Faixas e efeitos autorais, sem qualquer gravação de voz.
+t=time(1.36)
+save("chamada",(.7*osc(420,t)+.55*osc(444,t))*((t>.17)&(t<.86))+.06*noise(t,200,2500)+.33*noise(t,350,2400)*env(t,.001,.025))
+t=time(2)
+save("sintonia",noise(t,800,4200)*(.1+.035*osc(.5,t))+.017*chirp(456+108*osc(1,t)))
+t=time(6)
+crowd=(noise(t,240,1800)+.216*noise(t,1700,4300))*(.22+.31*np.sin(np.pi*t/6)**6)
+for i in range(4):
+    u=time(.41)
+    place(crowd,chirp(1920+31*osc(18,u))*np.sin(np.pi*u/.41)**2,.7+1.431*i,.24)
+for i in range(10):
+    u=time(.54)
+    place(crowd,chirp(86+54*np.exp(-32*u))*env(u,.001,.156),.5+.519*i,1.44)
+save('arquibancada',crowd)
+t=time(8)
+radio=.025*noise(t,250,4100)
+for row,chord in enumerate([(52,59,62,66,71),(57,61,64,66,69),(50,57,61,66,69),(47,54,57,63,67)]):
+    for j,k in enumerate(chord):
+        for at in ([.01,1.05] if j==0 else [.218,.677,1.49]):
+            f=440*2**((k-69)/12)
+            u=time(1.3)
+            pluck=(osc(f,u)+osc(2.004*f,u)*.43+osc(3.009*f,u)*.21)*env(u,.006,.312 if j else .435)
+            place(radio,pluck,row*2+at+.012*j,.35 if j else .84)
+for i in range(32):
+    u=time(.29)
+    place(radio,noise(u,1200,4100)*env(u,.006,.052),i*.25,.127 if i%2 else .071)
+save('serenata',np.tanh(radio*1.36))
+t=time(5)
+news=noise(t,180,3670)*.074
+for i,key in enumerate([62,66,69,73,71,69,66,74]):
+    u=time(.79)
+    f=440*2**((key-69)/12)
+    place(news,(osc(f,u)+.45*osc(f*2,u))*env(u,.024,.166),.25*i,.59)
+save('plantao',news)

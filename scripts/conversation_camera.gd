@@ -16,6 +16,14 @@ func begin(g:Node) -> void:
 	visible_before=g.hero.rig.visible
 	age=0.
 
+func phone(g:Node) -> void:
+	begin(g)
+	pending=false
+	position=Vector3(-11.622,5.24,-2.196)
+	aim=Vector3(-11.97,4.747,-3.044)
+	shot_field=37.
+	g.hero.rig.visible=false
+
 func restore(g:Node) -> void:
 	g.camera.global_transform=before
 	g.camera.fov=previous_fov

@@ -13,6 +13,7 @@ const Screen=preload("ui.gd")
 @onready var sun:Tlighting=$Entardecer
 @onready var hero:Tplayer=$Agente
 @onready var camera:Camera3D=$Camera3D
+var radio:=preload("radio.gd").new()
 var chatter:=preload("chatter.gd").new()
 var sound:=preload("audio.gd").new()
 var session:=preload("session.gd").new()
@@ -83,6 +84,9 @@ func _ready() -> void:
 	spawn("irene","cozinha",Vector3(-13.32,-3.8,-7.86),-1.7,"a26045",.946)
 	spawn("jair","apoio",Vector3(20.48,0,-10.37),1.58,"e0a781",.973)
 	spawn("pedro","apoio",Vector3(18.85,0,6.73),2.08,"a46a47",1.04)
+	spawn("marta","cozinha",Vector3(11.04,0,-7.113),-2.15,"a7653c",.945)
+	spawn("alvaro","motorista",Vector3(-2.58,3.8,-8.41),.62,"b98f76",.99)
+	spawn("paulo","apoio",Vector3(-7.14,0,-15.62),-2.91,"875136",1.017)
 	chat.state=state
 	state.changed.connect(on_event)
 	var layer:=CanvasLayer.new()
@@ -110,7 +114,7 @@ func spawn(id:String,style:String,p:Vector3,a:float,tint:String,height:float) ->
 
 func switch(next:String) -> void:
 	mode=next
-	ui.page=0
+	if mode=="journal": ui.notebook.enter(self)
 	if next in ["journal","dialogue","pause","inspect"]: sound.play("papel")
 	ui.focus=0
 	ui.regions.clear()
@@ -121,10 +125,16 @@ func switch(next:String) -> void:
 func on_event(id:String) -> void:
 	if id in ["cela","aberto"]: sound.play("porta")
 	elif id in State.GOALS or id in State.NOTES: sound.play("nota",-21.)
-	if id in ["dentro","entregue","resgate","provas","alvo","publicado","luzes"]:
+	if id in ["dentro","entregue","resgate","provas","alvo","publicado","luzes","recado","assinou","dedicatoria","croqui","numero"]:
 		session.pending=true
 		session.timer=.84
 	match id:
+		"recado": tip("Deixa a luz acesa   /   Lurdes recebeu o recado")
+		"numero": tip("Deixa a luz acesa   /   Telefone do escritório")
+		"planta": tip("A quarta via   /   Procure a bolsa na garagem")
+		"croqui": tip("A quarta via   /   Volte à galeria com a planta")
+		"assinou": tip("A quarta via   /   Depoimento confirmado")
+		"dedicatoria": tip("A virada   /   Aposta encerrada")
 		"publicado": tip("A escola de papel    /    Matéria confirmada")
 		"resgate":
 			state.set_once("aberto")
@@ -161,6 +171,8 @@ func select_target() -> void:
 		var person:=actors.has(id)
 		if person and actors[id].dead: continue
 		if id=="rafael" and not state.has("cela"): continue
+		if id=="telefone" and (not state.has("numero") or state.has("recado")): continue
+		if id=="croqui" and (not state.has("planta") or state.has("croqui")): continue
 		if id=="album" and state.has("foto_turma"): continue
 		if id=="cela" and state.has("cela"): continue
 		if id=="provas" and state.has("provas"): continue
@@ -174,6 +186,8 @@ func select_target() -> void:
 		var dot:=rel.normalized().dot(-camera.basis.z)
 		if dot<-.25 and dist>1.05: continue
 		var score:=dist-dot*.91
+		if id=="rafael" and state.companion=="junto": score+=.46
+		if id=="telefone" and not state.has("provas") and dot<.94: score+=.27
 		if score>=best: continue
 		if not can_see(hero.position+Vector3.UP*1.42,pos): continue
 		best=score
@@ -184,6 +198,7 @@ func select_target() -> void:
 func converse(id:String,override:String="") -> void:
 	chatter.reset(self)
 	var person:Actor=actors[id]
+	state.set_once("contato_"+id)
 	chat.begin(id,current_zone,override)
 	person.talking=true
 	hero.turn(person.position-hero.position,1.)
@@ -192,10 +207,20 @@ func converse(id:String,override:String="") -> void:
 	ui.overhead={id:""}
 	switch("dialogue")
 
+func call_home() -> void:
+	chatter.reset(self)
+	var near:bool=state.companion=="junto" and actors.rafael.position.distance_to(hero.position)<3.5
+	state.set_once("contato_mae")
+	chat.begin("mae",current_zone,"mae_perto" if near else "mae")
+	dialogue_camera.phone(self)
+	ui.overhead.clear()
+	sound.play("chamada")
+	switch("dialogue")
+
 func close_chat() -> void:
 	if mode!="dialogue": return
 	if challenge_id!="": resolve("recuar")
-	actors[chat.speaker].talking=false
+	if actors.has(chat.speaker): actors[chat.speaker].talking=false
 	state.talks+=1
 	dialogue_camera.restore(self)
 	ui.overhead.clear()
@@ -222,6 +247,9 @@ func interact() -> void:
 		converse(nearby)
 		return
 	match nearby:
+		"telefone": call_home()
+		"radio": radio.open(self)
+		"croqui": state.apply("croqui")
 		"ordem":
 			if state.apply("servico"):
 				hero.dress("apoio")
@@ -284,6 +312,7 @@ func interact() -> void:
 			else: tip("Falta   /   "+("  •  ".join(state.missing()) if not state.missing().is_empty() else "Traga Rafael até o carro"),4.)
 	if nearby in Screen.Dossier.PAGES and (nearby!="provas" or state.has("provas")):
 		reading=nearby
+		state.set_once("lido_"+reading)
 		switch("inspect")
 
 func ambient(dt:float) -> void:
@@ -320,6 +349,9 @@ func ambient(dt:float) -> void:
 		actors[id].talking=ui.overhead.has(id)
 
 func _physics_process(dt:float) -> void:
+	if mode=="radio":
+		radio.tick(self,dt)
+		return
 	if mode=="ending":
 		session.finale(dt)
 		return
@@ -373,12 +405,18 @@ func key_value(ev:InputEventKey) -> int:
 
 func _input(ev:InputEvent) -> void:
 	if testing and mode=="photo": return
+	if mode=="journal":
+		ui.notebook.input(self,ev)
+		return
+	if mode=="radio":
+		radio.input(self,ev)
+		return
 	if mode=="inspect":
 		var close_key:bool=ev is InputEventKey and ev.pressed and not ev.echo and key_value(ev) in [KEY_ESCAPE,KEY_SPACE,KEY_E,KEY_ENTER]
 		var click:bool=ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT
 		if close_key or click:
 			reading=""
-			switch("play")
+			switch("journal" if ui.notebook.reviewing else "play")
 		return
 	if mode=="play":
 		if ev is InputEventMouseMotion: hero.look(ev.relative)
@@ -397,15 +435,10 @@ func _input(ev:InputEvent) -> void:
 		if mode=="ending":
 			if key in [KEY_SPACE,KEY_ESCAPE,KEY_ENTER]: session.open("result")
 			return
-		if key==KEY_ESCAPE or (mode=="journal" and key==KEY_TAB):
+		if key==KEY_ESCAPE:
 			if mode=="dialogue": close_chat()
-			elif mode in ["pause","journal"]: switch("play")
+			elif mode=="pause": switch("play")
 			elif mode=="settings": session.open(session.parent)
-			return
-		if mode=="journal":
-			if key in [KEY_LEFT,KEY_RIGHT]:
-				ui.page=posmod(ui.page+(1 if key==KEY_RIGHT else -1),ui.pages)
-				ui.queue_redraw()
 			return
 		if mode=="settings" and key in [KEY_LEFT,KEY_RIGHT]:
 			session.choose(ui.focus,-1 if key==KEY_LEFT else 1)

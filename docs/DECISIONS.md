@@ -6,3 +6,5 @@
 - Escolhas sociais dependem de fatos, autorização e local. O recuo é temporário. Esc durante uma abordagem conta como recuo. A segunda advertência do mesmo guarda pode gerar alerta.
 - O arquivo de salvamento é um dicionário versionado sem objetos. A gravação temporária mantém uma cópia anterior. Testes usam caminhos separados da partida do usuário.
 - O Git inicial estava ausente. Origin configurado no repositório indicado pelo usuário. Publicação a cada marco autorizada em 14/12. Nenhum serviço remoto é necessário durante o jogo.
+- O salvamento v3 recebe dados v2. Só as três novas pessoas são inicializadas ao carregar uma partida anterior. O diário reconstrói as abas pelas flags da missão, sem serializar elementos da interface. Reler um documento não reaplica efeitos.
+- A sintonia FM usa três emissoras ficcionais com sons locais e texto. As histórias opcionais não interferem na contagem dos três objetivos. As consequências são determinadas por ações concluídas, inclusive se a pessoa recebeu o telefone ou só o recado.

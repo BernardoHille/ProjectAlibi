@@ -4,6 +4,7 @@ var files:Dictionary={}
 var game:Node
 var step:=0
 var enabled:=true
+var receiver:=AudioStreamPlayer.new()
 
 func start(g:Node) -> void:
 	game=g
@@ -15,7 +16,7 @@ func start(g:Node) -> void:
 	if not enabled: return
 	for id:String in ["car_door_close","car_engine_start_up","car_acceleration"]:
 		files[id]=load("res://assets/som/"+id+".ogg")
-	for id:String in ["vidro","pulso","vento","mata","agua","louca","porta","nota","impacto","papel","piso1","piso2","piso3","rua1","rua2","rua3","madeira1","madeira2","madeira3"]:
+	for id:String in ["chamada","sintonia","arquibancada","plantao","serenata","vidro","pulso","vento","mata","agua","louca","porta","nota","impacto","papel","piso1","piso2","piso3","rua1","rua2","rua3","madeira1","madeira2","madeira3"]:
 		files[id]=load("res://assets/som/"+id+".wav")
 	for id:String in ["vidro","pulso","vento","mata","agua","louca"]:
 		var stream:AudioStreamWAV=files[id]
@@ -36,7 +37,20 @@ func start(g:Node) -> void:
 		emitter.volume_db=-48.
 		emitter.play()
 		loops[id]=emitter
+	add_child(receiver)
+	receiver.bus="sfx"
 	game.hero.footstep.connect(foot)
+
+func tune(id:String) -> void:
+	if not enabled: return
+	receiver.stop()
+	if id=="": return
+	var stream:AudioStreamWAV=files[id]
+	stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end=int(stream.get_length()*stream.mix_rate)
+	receiver.stream=stream
+	receiver.volume_db=-24. if id=="sintonia" else -14.
+	receiver.play()
 
 func foot() -> void:
 	step=(step+1)%3
@@ -58,5 +72,6 @@ func _process(dt:float) -> void:
 	var outside:bool=game.current_zone in ["Jardim","Estrada","Varanda"]
 	var menu:bool=game.mode in ["menu","pause","journal","settings"]
 	var goal:={"vidro":-15. if menu else -21.,"pulso":-15. if game.state.alert>0. else -49.,"vento":-23. if outside else -37.,"mata":-19.,"agua":-18.,"louca":-16.}
+	if game.mode=="radio": goal.vidro=-42.
 	for id:String in goal:
 		loops[id].volume_db=move_toward(loops[id].volume_db,goal[id],dt*19.)
